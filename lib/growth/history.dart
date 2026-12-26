@@ -213,14 +213,25 @@ class _HistoryList extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 650),
             child: ListView.separated(
-              padding: const EdgeInsets.all(16),
+              padding: embedded
+                  ? const EdgeInsets.symmetric(horizontal: 12, vertical: 8)
+                  : const EdgeInsets.all(16),
               itemCount: 1 + count,
-              separatorBuilder: (_, _) => SizedBox(height: embedded ? 6 : 10),
+              separatorBuilder: (_, _) => SizedBox(height: embedded ? 3 : 10),
               itemBuilder: (context, index) => index == 0
                   ? Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        PageHeading(title, tab: embedded),
+                        if (embedded)
+                          Semantics(
+                            header: true,
+                            child: Text(
+                              title,
+                              style: Theme.of(context).textTheme.headlineSmall,
+                            ),
+                          )
+                        else
+                          PageHeading(title),
                         Text(subtitle),
                         if (overview != null)
                           Padding(

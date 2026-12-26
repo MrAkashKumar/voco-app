@@ -2,6 +2,8 @@
 
 [Project guide](../README.md) · [Visual comparison gallery](../previews/android/audit/index.html) · [Mockups](mockups/README.md) · [Release checks](RELEASE-PLAN.md)
 
+Build 4003 passed the 33-view Android language suite with 99 additional size and text-scale checks. See the [new screens](../previews/android/communication/). The original gallery predates build 4003. The current language suite uses 20a–21c and 26a for communication challenges and keeps 22–24 for contextual word help and saved reviews.
+
 ## How to read the results
 
 Each row links a Flutter frame from the preview on the Android 16 ARM64 emulator to its design board. A, B and C follow the board from left to right. Board 29 runs from top to bottom. The screenshots come from isolated routes, so the app-wide synthetic preview banner, status bar, platform keyboard and file picker are outside the captured area. All speech in this audit is synthetic. The images are QA artifacts and stay outside the installable package.
@@ -10,7 +12,7 @@ All 89 panel references were exercised on Android. The 89 captures contain 88 di
 
 ## Changes made during the review
 
-The [16 illustrations](../assets/scenes.png) share one bundled image. [VocoArt](../lib/shared/art.dart) reduces artwork on short phones and hides it in landscape below 480 logical pixels, with an open keyboard or when enlarged text needs more space. Interactive text, highlights, progress and buttons remain Flutter controls. See the [art brief](mockups/PROMPTS.md#phase-1-illustration-atlas).
+The [nine character portraits](../assets/portraits.png) use a separate transparent sheet. See the [portrait brief](mockups/PROMPTS.md#practice-portraits). The [16 original illustrations](../assets/scenes.png) share one bundled image. Flutter draws additional illustrations for [study and search](../lib/language/study_art.dart), [settings](../lib/settings/settings_art.dart), [regional landmarks](../lib/practice/world.dart) and [listening checks](../lib/practice/checkpoint.dart). [VocoArt](../lib/shared/art.dart) reduces artwork on short phones and hides it in landscape below 480 logical pixels, with an open keyboard or when enlarged text needs more space. Interactive text, highlights, progress and buttons remain Flutter controls. See the [art brief](mockups/PROMPTS.md#phase-1-illustration-atlas).
 
 | Boards | Implementation |
 |---|---|
@@ -21,17 +23,33 @@ The [16 illustrations](../assets/scenes.png) share one bundled image. [VocoArt](
 | 20–26 | Added search-result examples and a clear action on unsuccessful lookups. Shortened history rows and corrected singular labels. |
 | 27–30 | Added a landscape history pane with relative duration bars. The dashboard retains its range menu on compact and large-text displays. |
 
+### Refinements in the latest pass
+
+- Today introduces the first lesson with “Start speaking”. Learners with progress see “Ready to practice?”. [Practice scenes](../lib/practice/practice_art.dart) pair portraits with a listening cue, a conversation, a calendar or a celebration.
+- World shows four full-width region buttons. Each selection scrolls to the corresponding clip list. The checkpoint globe and headphones distinguish assessment from regional practice.
+- The dictionary uses different book illustrations for search and bookmarks. The appearance screen uses a sun and moon. Storage, export and privacy use a locked phone, a spreadsheet and a shield.
+- The welcome and first lesson share the conversation illustration. Recording pairs a headphone listener with a second speaker. The waveform uses microphone measurements, so a silent emulator produces a flat trace.
+- Tappable practice phrases use larger type. Long lines wrap and the active phrase uses dark lettering on yellow in both themes. The compact dashboard pairs a [flower illustration](../lib/growth/bloom.dart) with practice totals.
+- Dialogue uses alternating speech bubbles. Expand either line for word practice. When both clips are available, **Replay exchange** plays the opening and response in sequence.
+- Saved takes are grouped by day. The waveform moves above playback controls below 350 logical pixels. The comparison question follows the takes.
+- Grammar examples and recall exercises use smaller action groups. The appointment scene pairs the speaker and calendar.
+- Growth uses a [vector seedling](../lib/growth/seedling.dart) before the first session. The split history view shares the available safe area. The export preview lists report fields without displaying private recordings.
+
 ## Reflow results
 
 Four Android integration groups passed with 89 distinct panel IDs. For each panel, the harness first captured the Flutter frame, then resized the same mounted route through three additional profiles and restored the original size. The test checked for Flutter exceptions on every transition. The 267 additional layout checks produced no reported overflow or layout exceptions. Only the initial frame per panel is saved in the gallery.
 
 | Profile | Logical pixels | Settings |
 |---|---|---|
-| Compact Android | 320 × 568 | Double text size |
+| Compact Android | 320 × 568 | Double text size, 24 top and 16 bottom inset |
 | Simulated iPhone portrait | 393 × 852 | 47 top and 34 bottom inset |
 | Simulated iPhone landscape | 844 × 390 | 48 side and 21 bottom inset |
 
 These are Flutter constraint and inset changes on one Android emulator. They do not exercise the iOS runtime, native font rendering, VoiceOver or a physical device. Actions were performed in the primary layout. Resizing tests cover the rendered content and cannot certify every off-screen row.
+
+## iPhone Simulator verification
+
+After [Xcode setup](../README.md#4-run-on-iphone), run the [iPhone suite](../tool/test_iphone.sh) on a dedicated simulator. It checks the preview bundle ID before granting microphone access, validates each expected panel ID, and then runs both offline journeys. Use the simulator log independently of this Android gallery. The native iOS run remains pending.
 
 ## Reproduce on a dedicated emulator
 
@@ -65,7 +83,7 @@ python3 tool/check_docs.py
 | 01A | [First launch](../previews/android/audit/01a.png) | [01](mockups/01-welcome.png) | Welcome uses an offline illustration. Returning learners can also reach grammar and World directly. |
 | 01B | [Learning preferences](../previews/android/audit/01b.png) | [01](mockups/01-welcome.png) | Same flow |
 | 01C | [Returning learner](../previews/android/audit/01c.png) | [01](mockups/01-welcome.png) | Seeded lesson and bookmarks |
-| 02A | [Learning path](../previews/android/audit/02a.png) | [02](mockups/02-path.png) | Lessons are listed under six stages. Selectable word groups replace illustrated chat bubbles. |
+| 02A | [Learning path](../previews/android/audit/02a.png) | [02](mockups/02-path.png) | Lessons expand under six stages. Expand either speech bubble for word practice. Replay exchange requires both audio clips. |
 | 02B | [Conversation](../previews/android/audit/02b.png) | [02](mockups/02-path.png) | Same flow |
 | 02C | [Select an individual word](../previews/android/audit/02c.png) | [02](mockups/02-path.png) | Same flow |
 | 03A | [Repeat aloud](../previews/android/audit/03a.png) | [03](mockups/03-speaking.png) | Recording is optional. Adapt and reply are separate steps with reveal controls. |
@@ -77,7 +95,7 @@ python3 tool/check_docs.py
 | 05A | [Studio stress contrast](../previews/android/audit/05a.png) | [05](mockups/05-drills.png) | The Arena level selector and untimed speaking are available. Timers never award a grade. |
 | 05B | [Arena level two](../previews/android/audit/05b.png) | [05](mockups/05-drills.png) | Same flow |
 | 05C | [Timed speaking prompt](../previews/android/audit/05c.png) | [05](mockups/05-drills.png) | Same flow |
-| 06A | [Choose a region](../previews/android/audit/06a.png) | [06](mockups/06-world.png) | Two questions share one scrollable page. Synthetic audio and transcript assistance are disclosed. |
+| 06A | [Choose a region](../previews/android/audit/06a.png) | [06](mockups/06-world.png) | Each question has its own step. You can go back and change your answer before submitting. Synthetic audio and transcript assistance are disclosed. |
 | 06B | [World listening question](../previews/android/audit/06b.png) | [06](mockups/06-world.png) | Simulated playback completion |
 | 06C | [Assisted answer review](../previews/android/audit/06c.png) | [06](mockups/06-world.png) | Synthetic preview scoring |
 | 07A | [Connect scenario](../previews/android/audit/07a.png) | [07](mockups/07-connect.png) | Compare responses after revealing an example. Self-ratings remain optional. |
@@ -152,6 +170,16 @@ python3 tool/check_docs.py
 | 30B | [One day of activity](../previews/android/audit/30b.png) | [30](mockups/30-history-states.png) | Fixture history only |
 | 30C | [Inactive week](../previews/android/audit/30c.png) | [30](mockups/30-history-states.png) | Seeded previous week and unfinished lesson |
 
+## Visual differences still visible in the comparison gallery
+
+| Boards | Difference |
+|---|---|
+| [01](../previews/android/audit/index.html#b01), 03, 08 and 15 | Welcome and Today still share one source illustration. Dialogue, recording and practice use portraits from a separate sheet. Poses and framing differ from the boards. |
+| [02](../previews/android/audit/index.html#b02), 05, 07 and 17 | Word practice, microphone options and reflection add rows. Longer prompts can push the final action below the fold. |
+| [06](../previews/android/audit/index.html#b06) and 10 | Each region has its own landmark. The World page also includes a clip list below the region choices. The preview discloses synthetic audio. Only recordings display measured microphone levels. |
+| [16](../previews/android/audit/index.html#b16) through 26 | The app uses the current curriculum. Sentence length, practice controls and fold-out examples change card heights. Some scenes reuse a calendar, book or listener. |
+| [27](../previews/android/audit/index.html#b27) through 30 | The dashboard uses local dates and actual totals. Short landscape layouts omit decorative artwork and keep both panes scrollable. |
+
 ## Open checks
 
-The app reuses illustrations across several scenes. Artwork, copy, panel spacing and action placement differ from the artboards. The listening questions share a scrollable page and compact layouts can require scrolling to reach secondary actions. Verify physical audio quality, native iPhone behavior, screen readers and OS handoffs independently. The human voice pack, assessment validation and publisher signing remain release dependencies.
+The app reuses illustrations across several scenes. Artwork, copy, panel spacing and action placement differ from the artboards. Compact layouts can require scrolling to reach secondary actions. Verify physical audio quality, native iPhone behavior, screen readers and OS handoffs independently. The human voice pack, assessment validation and publisher signing remain release dependencies.

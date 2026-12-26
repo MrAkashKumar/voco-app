@@ -43,7 +43,7 @@ Help people understand English spoken by a variety of people, organize their tho
 
 | Priority | Deliverable |
 |---|---|
-| P0 | Offline first launch, guided course, workouts, all practice modules including Grammar Studio and Dictionary, recording, history dashboard, responsive layouts, local data controls and performance ceilings. All numbered Phase 1 requirements below are P0. |
+| P0 | Offline first launch, guided course, workouts, all practice modules including Grammar Studio and Speaking skills, recording, history dashboard, responsive layouts, local data controls and performance ceilings. All numbered Phase 1 requirements below are P0. |
 | P1 | Extra exercise themes above the minimum, favorite prompts and additional visualizations of existing measures. No hidden reliance on connectivity. |
 | Future | Optional per-attempt online language coaching through an authorized API, subject to independent post-publication approval and testing. |
 
@@ -71,7 +71,7 @@ The intended platforms are Android phones and iPhones. The minimum OS and device
 | Returning cold launch to usable Today | At most 3 seconds | No network wait, first-install setup measured separately |
 | Tap to local sound | At most 500 ms | Prepared repeat word at most 200 ms |
 | Warm Growth and range changes | At most 500 ms each | Read only the displayed summary and page the detail |
-| Dictionary edit to stable local results | At most 150 ms | Include typo suggestions, empty results and input delay |
+| Saved word search edit to stable local results | At most 150 ms | Include typo suggestions, empty results and input delay |
 
 A missed design goal requires documented review. A failed release limit blocks publication. Preserve pronunciation clarity, the minimum curriculum and readable controls when optimizing.
 
@@ -98,9 +98,9 @@ The [lesson sequence and example](LEARNING-DESIGN.md#6-guided-communication-cour
 | ID | Learner experience | Acceptance check |
 |---|---|---|
 | STU-01 | Practice articulation, comfortable voice preparation, word emphasis, pacing, pauses and modulation. | Each topic has a local reference, visible text, a delivery cue and a repeat action. A learner can compare emphasis in two deliveries and practice quietly without recording. Give a rest or stop option without penalty. |
-| ARE-01 | Explore seven tongue-twister levels. Prioritize clarity before increasing pace. | Each level offers at least five distinct phrases. Learners can hear, break down, repeat and attempt a phrase from memory. Show the suggested level and why, with free movement to easier or harder drills. Speed alone gives no mastery award. |
+| ARE-01 | Explore ten tongue-twister levels. Prioritize clarity before increasing pace. | Each level offers at least five distinct phrases. Learners can hear, break down, repeat and attempt a phrase from memory. Show the suggested level and why, with free movement to easier or harder drills. Speed alone gives no mastery award. |
 | GRM-01 | Use grammar to speak in real situations. | Open [Grammar](GRAMMAR-PRACTICE.md) from Practice or a course tip. Hear the pattern, make a new sentence, reveal an example and retry. Score only closed selections and explain them. Resume locally without a microphone or speech service. |
-| DIC-01 | Understand and reuse new expressions. | Open [Dictionary](DICTIONARY.md) or choose Meaning after selecting a model word. Search offline, play the intended sense or example slowly, save, recall and return to the same lesson step. No search history. Protect reserved assessment content. |
+| DIC-01 | Understand and reuse new expressions. | Choose Meaning after selecting a supported [lesson word](DICTIONARY.md). Filter saved words offline, play the intended sense or example slowly, save, recall and return to the same lesson step. No search history. Protect reserved assessment content. |
 | POL-01 | Read the privacy and support information without connectivity. | Bundle approved [policy materials](store/README.md) with the app. Make the public privacy link available through a deliberate external browser action. Explain transfer of exported files. No automatic web request or activation. |
 | WRL-01 | Understand speakers from Singapore, the Philippines, the UK and the US. | Each region has a training choice. Hear a clip, answer a main-idea and a detail question, then access an explanatory transcript and answer review. Replay or early transcript access marks assistance for the comparison. Never rank the speaker's or learner's accent. |
 | WRL-02 | Check listening on previously unheard material. | Enter a separate checkpoint from Growth. Confirm before consuming an assessment form. Show first-pass and supported results separately. A replay, answer reveal or reused clip cannot earn fresh unassisted credit. Reserved voices never appear in daily training or previews. |
@@ -127,10 +127,11 @@ These proposed minimums apply per install, independent of store region, user lan
 |---|---:|---|
 | Today | 7 themed plans | Each has a short and a full path. Reuse remains available after day seven. Each links the listening task with a related speaking goal. |
 | Guided communication | 12 lessons across 6 stages | Two distinct situations per stage. Reuse suitable reviewed activities and media. Both a worked model and a new transfer prompt are required per lesson. |
-| Studio | 12 drills | Cover all STU-01 topics plus phrasing and expression, with original or cleared reference audio and text. |
-| Arena | 35 phrases | Five per level across seven levels, each with audio, chunking and an articulation cue. |
+| Studio | 30 drills | Cover all STU-01 topics plus phrasing and expression, with original or cleared reference audio and text. |
+| Arena | 50 phrases | Five per level across ten levels, each with audio, chunking and an articulation cue. |
 | Grammar | 36 prompts | Six per stage, one closed check and a transfer task per stage. Include spoken models. |
-| Dictionary | 36 starter entries | Six per stage plus coverage of all designated teaching terms. Include local word and example audio. |
+| Speaking skills | 12 challenges | Two per level. Use a coached example, an original spoken reply and a self-check with optional recording. Track distinct challenges practiced and allow retries. |
+| Lesson vocabulary | 36 contextual entries | Six per stage plus coverage of all designated teaching terms. Include local word and example audio. |
 | World | 24 clips | Six per region. Four training clips across at least two speakers plus one clip for each of two assessment forms, each with a different reserved speaker. At least four speakers per region. |
 | Speak | 14 prompts | Two per theme. Include personal, community and workplace topics, short explanations, storytelling and respectful disagreement. |
 | Connect | 8 scenarios | Cover all seven themes and one alternate outcome. Include two or more opportunities to express the same thought in different tones. Give at least one example response and a self-check per scenario. |
@@ -151,9 +152,9 @@ Four persistent destinations keep the daily route short. Exercise players, revie
 | Today | Start or resume a lesson, choose a 5- or 15-minute workout, find a word, review saved terms | Prioritize the active session. Keep the same next action as Growth. Hide the review shortcut when nothing is saved |
 | Communication path | Six stages, learned skills, completed lessons and next step, also reached from Practice | Start at introductions or choose any lesson. Show partial work separately |
 | Guided lesson | Hear, break down, repeat, adapt, reply and review. Tap model words, phrase groups or full sentence for audio | Resume the unfinished step. Offer text and microphone-free practice. No automatic capture |
-| Practice | Open Grammar Studio or Dictionary, then browse Studio, Arena, World, Speak and Connect by topic, level or region | Change filters, start any training item without unlocking |
+| Practice | Open Grammar Studio or Speaking skills, then browse Studio, Arena, World, Speak and Connect by topic, level or region | Change filters, start any training item without unlocking |
 | Grammar | Choose a stage, practice a pattern, check a choice and reveal alternatives | No recording needed. Resume an unfinished prompt |
-| Dictionary | Search, stage browser, entry sheet with audio and example, Saved and recall | Suggest nearby entries on a miss. Return to exact lesson position |
+| Lesson words | Entry sheet with audio and example, Saved and recall | Filter only bookmarked words. Return to exact lesson position |
 | Workout | Current step, progress, pause, replace, skip, next | Return to last completed boundary after interruption |
 | Studio and Arena player | Listen, breakdown, pace, recall, practice, record | Listen or mark spoken practice without a microphone |
 | World player | Region, playback, speed, assistance indicator, transcript, questions and answer review | Explain when help changes the result. Offer another practice clip |

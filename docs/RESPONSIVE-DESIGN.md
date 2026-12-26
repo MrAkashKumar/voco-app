@@ -73,8 +73,8 @@ Each row covers all panels and alternate states of the corresponding [gallery bo
 | 17 · Speak and reveal | Keep the example hidden initially. Open tips full-screen if necessary. | Preserve the learner's reply when a tip opens beside it. |
 | 18 · Grammar check | Wrap the sentence and complete choices. Label corrections without relying on color. | Show choice and explanation together only after submission. |
 | 19 · Challenge and pause | Shrink the station art and keep the spoken task. Show pause consequences before leaving. | Separate recap and suggested next activity. |
-| 20 · Dictionary | Preserve Search, Browse and Saved. Wrap segments into labeled rows if needed. Keep speaker and bookmark independent. | Pair subject list with entries. Keep the current stage visible. |
-| 21 · Search outcomes | Keep typed text and Clear accessible. Prioritize the first result or spelling suggestion over artwork. | Pair selected result and entry. Preserve original spelling until accepted. |
+| 20 · Speaking skills | Wrap titles, group challenges by level and highlight the next one. | Keep the model visible beside coaching when space permits. |
+| 21 · Speaking self-check | Keep both rating choices and a retry action accessible. | Preserve the current step on rotation. |
 | 22 · Word and phrase entries | Wrap complete expressions and stress cues. Expand Meaning to full screen without losing the sentence. | Keep the source visible alongside the definition when appropriate. |
 | 23 · Saved terms | Keep Resume ahead of a new review. Put removal consequences and cancel in reading order. | Pair saved list and selected term. |
 | 24 · Recall | Prioritize the verbal cue, optional recording and reveal. Wrap review labels. | Show comparison only after reveal. Keep the next action explicit. |

@@ -36,6 +36,47 @@ Future<void> _tap(WidgetTester t, String text) async {
 }
 
 void main() {
+  testWidgets('a hard three-part twister pauses and hides all guide words', (
+    t,
+  ) async {
+    await t.binding.setSurfaceSize(const Size(320, 568));
+    addTearDown(() => t.binding.setSurfaceSize(null));
+    await _open(t, widgetStore(), activityFor('arena-49')!);
+    await _tap(t, 'Practice in chunks');
+    await _tap(t, 'Pause guide');
+    await t.pump(const Duration(seconds: 5));
+    expect(find.text('Say it aloud · 1 of 3'), findsOneWidget);
+    await _tap(t, 'Resume guide');
+    await t.pump(const Duration(seconds: 3));
+    expect(find.text('Say it aloud · 2 of 3'), findsOneWidget);
+    await _tap(t, 'Hide words');
+    expect(find.text('slipped from six shelves'), findsNothing);
+    expect(find.text('Pause guide'), findsNothing);
+  });
+  testWidgets('reduced motion keeps voice practice manual', (t) async {
+    await t.pumpWidget(
+      StoreScope(
+        store: widgetStore(),
+        child: MaterialApp(
+          home: MediaQuery(
+            data: const MediaQueryData(
+              disableAnimations: true,
+              size: Size(390, 800),
+            ),
+            child: activityFor('studio-17')!,
+          ),
+        ),
+      ),
+    );
+    await _tap(t, 'Practice in chunks');
+    await t.pump(const Duration(seconds: 10));
+    expect(find.text('Say it aloud · 1 of 3'), findsOneWidget);
+    await _tap(t, 'Next phrase');
+    await _tap(t, 'Next phrase');
+    await _tap(t, 'Finish guide');
+    expect(find.text('Practice in chunks'), findsOneWidget);
+  });
+
   testWidgets('finish all lessons independently of a paused workout', (
     t,
   ) async {
@@ -67,6 +108,7 @@ void main() {
     for (final (i, passage) in passages.indexed) {
       await _open(t, store, activityFor('world-$i')!);
       for (final q in [passage.main, passage.detail]) {
+        if (q == passage.detail) await _tap(t, 'Next question');
         final options = find.widgetWithText(OutlinedButton, q.answers[q.key]);
         final choice = q == passage.main ? options.first : options.last;
         await t.ensureVisible(choice);
@@ -131,6 +173,7 @@ void main() {
     await _open(t, store, const WorkoutPage(minutes: 5));
     await _tap(t, 'Start workout');
     await _tap(t, 'Labels');
+    await _tap(t, 'Next question');
     await _tap(t, 'Three today');
     await _tap(t, 'Check both answers');
     await _tap(t, 'Done');

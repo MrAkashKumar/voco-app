@@ -73,7 +73,7 @@ class _GrammarCheckPageState extends State<GrammarCheckPage> {
         [
           Note(
             ArtPair(
-              Art.listener,
+              Art.coach,
               height: 94,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -99,7 +99,23 @@ class _GrammarCheckPageState extends State<GrammarCheckPage> {
         key: const ValueKey('correction'),
         intro: [
           if (_review) ...[
-            const Text('Your first answer'),
+            Row(
+              children: [
+                Icon(
+                  correct ? Icons.check_circle_rounded : Icons.cancel_rounded,
+                  color: correct
+                      ? Theme.of(context).colorScheme.primary
+                      : Theme.of(context).colorScheme.error,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'Your first answer',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+              ],
+            ),
             Note(
               Text(
                 stage.question.replaceFirst('___', stage.choices[_selection!]),
@@ -139,7 +155,7 @@ class _GrammarCheckPageState extends State<GrammarCheckPage> {
       intro: [
         VocoArt(
           stage.number == 3 ? Art.station : _stageArt(stage.number),
-          height: 180,
+          height: 208,
         ),
         const Text('Choose the missing words. Growth keeps your first answer.'),
         Text(
@@ -224,9 +240,10 @@ class _Transfer extends StatelessWidget {
     intro: [
       VocoArt(
         stage.number == 3 ? Art.station : _stageArt(stage.number),
-        height: 176,
+        height: 208,
       ),
       Note(Text(stage.transfer)),
+      if (hasClip(stage.transfer)) ListenButton(text: stage.transfer),
     ],
   );
 }
@@ -278,7 +295,7 @@ class _Recap extends StatelessWidget {
         ),
       ],
       intro: [
-        const VocoArt(Art.trophy, height: 126),
+        const StudyArt(StudyScene.completed, height: 118),
         Note(Text(stage.focus), color: butter),
       ],
     );

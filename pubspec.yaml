@@ -1,7 +1,7 @@
 name: voco
 description: Offline English conversation practice for Android phones and iPhones.
 publish_to: none
-version: 1.0.0+1
+version: 1.0.0+4005
 
 environment:
   sdk: '>=3.10.0 <4.0.0'
@@ -31,6 +31,7 @@ flutter:
     - assets/welcome.jpg
     - assets/listener.png
     - assets/scenes.png
+    - assets/portraits.png
     - path: assets/voice/
       flavors:
         - store

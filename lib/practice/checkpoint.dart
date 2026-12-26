@@ -20,19 +20,19 @@ class CheckpointPage extends StatelessWidget {
         ),
       ],
       intro: [
-        const VocoArt(Art.world, height: 158),
+        const _ListeningGlobe(),
         const Center(child: Tag('4 clips · 8 questions per form', color: mint)),
         if (!media.verified)
           Note(
             Text(
               media.preview
-                  ? 'Synthetic voice preview. These forms are practice only and cannot count toward a matched listening result.'
+                  ? 'Synthetic practice voice. No matched listening result.'
                   : 'Text practice only. Matched results require verified recordings.',
             ),
             color: butter,
           ),
         const Text(
-          'Each form is new only once on this phone. Replay, slower playback and the transcript count as help. Interrupted forms are kept separate.',
+          'Each form is new once. Replay, slow audio and transcripts count as help. Interrupted forms stay separate.',
         ),
       ],
     );
@@ -205,6 +205,13 @@ class _Results extends StatelessWidget {
       'Form ${form.label}',
       'Your results',
       [
+        if (!other.used(store))
+          Text('Form ${other.label} is still new. Try it another day.'),
+        FilledButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Back to checkpoints'),
+        ),
+        Text('Review answers', style: Theme.of(context).textTheme.titleLarge),
         for (final (i, response) in answers.indexed)
           ExpansionTile(
             key: PageStorageKey(form.clipId(i)),
@@ -216,12 +223,6 @@ class _Results extends StatelessWidget {
                 Padding(padding: const EdgeInsets.only(bottom: 12), child: row),
             ],
           ),
-        if (!other.used(store))
-          Text('Form ${other.label} is still new. Try it another day.'),
-        FilledButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Back to checkpoints'),
-        ),
       ],
       intro: [
         if (!media.verified)
@@ -253,4 +254,125 @@ class _Results extends StatelessWidget {
       ],
     );
   }
+}
+
+class _ListeningGlobe extends StatelessWidget {
+  const _ListeningGlobe();
+
+  @override
+  Widget build(BuildContext context) {
+    if (!VocoArt.fits(context)) return const SizedBox.shrink();
+    return ExcludeSemantics(
+      child: SizedBox(
+        height: MediaQuery.sizeOf(context).height < 680 ? 118 : 164,
+        child: const FittedBox(
+          child: CustomPaint(size: Size(320, 164), painter: _GlobePainter()),
+        ),
+      ),
+    );
+  }
+}
+
+class _GlobePainter extends CustomPainter {
+  const _GlobePainter();
+  static const _gold = Color(0xffffc328);
+  static const _green = Color(0xff00695d);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = _green;
+    canvas.drawPath(
+      Path()
+        ..moveTo(0, 145)
+        ..quadraticBezierTo(35, 28, 117, 105)
+        ..lineTo(191, 98)
+        ..quadraticBezierTo(243, 14, 320, 8)
+        ..lineTo(320, 139)
+        ..quadraticBezierTo(239, 112, 164, 154)
+        ..quadraticBezierTo(72, 119, 0, 145),
+      paint,
+    );
+    paint.color = _gold;
+    for (final side in [-1.0, 1.0]) {
+      canvas.save();
+      canvas.translate(160, 87);
+      canvas.scale(side, 1);
+      for (var i = 0; i < 3; i++) {
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromLTWH(104, -2, i == 1 ? 30 : 20, 4),
+            const Radius.circular(2),
+          ),
+          paint,
+        );
+        canvas.rotate(-.26);
+      }
+      canvas.restore();
+    }
+    canvas.drawCircle(const Offset(160, 91), 68, paint..color = mint);
+    canvas.drawCircle(const Offset(160, 91), 65, paint..color = _green);
+    canvas.drawPath(
+      Path()
+        ..moveTo(108, 63)
+        ..quadraticBezierTo(118, 39, 148, 32)
+        ..lineTo(156, 48)
+        ..lineTo(132, 65)
+        ..lineTo(133, 82)
+        ..lineTo(150, 89)
+        ..lineTo(166, 104)
+        ..lineTo(149, 137)
+        ..lineTo(141, 108)
+        ..lineTo(125, 94)
+        ..lineTo(118, 74)
+        ..close()
+        ..moveTo(178, 34)
+        ..quadraticBezierTo(215, 48, 219, 76)
+        ..lineTo(205, 71)
+        ..lineTo(199, 84)
+        ..lineTo(183, 68)
+        ..lineTo(168, 75)
+        ..lineTo(161, 61)
+        ..close()
+        ..moveTo(175, 79)
+        ..lineTo(199, 91)
+        ..lineTo(191, 114)
+        ..lineTo(179, 125)
+        ..lineTo(174, 102)
+        ..lineTo(160, 96)
+        ..close()
+        ..moveTo(205, 114)
+        ..lineTo(219, 104)
+        ..lineTo(214, 124)
+        ..close(),
+      paint..color = const Color(0xffa2e8c7),
+    );
+    canvas.drawPath(
+      Path()
+        ..moveTo(82, 93)
+        ..cubicTo(78, -19, 242, -19, 238, 93),
+      paint
+        ..color = ink
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 12,
+    );
+    paint.style = PaintingStyle.fill;
+    for (final x in [67.0, 228.0]) {
+      final pad = RRect.fromRectAndRadius(
+        Rect.fromLTWH(x, 72, 25, 53),
+        const Radius.circular(12),
+      );
+      canvas.drawRRect(pad.inflate(3), paint..color = mint);
+      canvas.drawRRect(pad, paint..color = ink);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(x + 6, 84, 4, 25),
+          const Radius.circular(2),
+        ),
+        paint..color = _gold,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_GlobePainter oldDelegate) => false;
 }

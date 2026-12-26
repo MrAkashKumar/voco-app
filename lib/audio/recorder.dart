@@ -331,11 +331,19 @@ class _SessionState extends State<_Session> with WidgetsBindingObserver {
       appBar: AppBar(
         leading: BackButton(onPressed: _exit),
         title: const Text('Your voice'),
+        actions: [
+          if (!active && drafts.isNotEmpty)
+            TextButton(
+              onPressed: busy ? null : _exit,
+              child: const Text('Done'),
+            ),
+        ],
       ),
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(12),
-          child: FilledButton(
+          child: FilledButton.icon(
+            icon: Icon(active ? Icons.stop_rounded : Icons.mic_none_rounded),
             style: active
                 ? FilledButton.styleFrom(
                     foregroundColor: Theme.of(context).colorScheme.onError,
@@ -347,7 +355,7 @@ class _SessionState extends State<_Session> with WidgetsBindingObserver {
                 : active
                 ? _stop
                 : _start,
-            child: Text(
+            label: Text(
               active
                   ? 'Stop  ·  ${seconds}s'
                   : busy
@@ -363,7 +371,7 @@ class _SessionState extends State<_Session> with WidgetsBindingObserver {
       ),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.fromLTRB(16, 6, 16, 16),
           children: [
             if (active || drafts.isNotEmpty) ...[
               Text(
@@ -378,7 +386,7 @@ class _SessionState extends State<_Session> with WidgetsBindingObserver {
               const SizedBox(height: 10),
             ],
             if (active)
-              const VocoArt(Art.chat, height: 216)
+              const _RecordingPair()
             else if (lowSpace || denied)
               VocoArt(lowSpace ? Art.storage : Art.headphones, height: 128),
             if (active || drafts.isEmpty)
@@ -400,19 +408,11 @@ class _SessionState extends State<_Session> with WidgetsBindingObserver {
               ),
             if (!active && drafts.isNotEmpty)
               ArtPair(
-                Art.listener,
-                height: 106,
+                Art.shadowing,
+                height: 120,
                 child: Text(
                   widget.prompt,
                   style: Theme.of(context).textTheme.titleMedium,
-                ),
-              ),
-            if (!active && drafts.length > 1)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 12),
-                child: Text(
-                  'Which sounds clearer?',
-                  style: TextStyle(fontWeight: FontWeight.w800, fontSize: 20),
                 ),
               ),
             if (issue != null) ...[
@@ -431,6 +431,26 @@ class _SessionState extends State<_Session> with WidgetsBindingObserver {
                   busy || take.saved ? null : () => _save(take),
                   alternate: i.isOdd,
                 ),
+            if (!active && drafts.length > 1)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Which sounds clearer?',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 22,
+                      ),
+                    ),
+                    SizedBox(height: 4),
+                    Text(
+                      'Listen to each take, then save the ones you want to keep.',
+                    ),
+                  ],
+                ),
+              ),
           ],
         ),
       ),
@@ -469,14 +489,22 @@ class _RecordingStatus extends StatelessWidget {
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: 12),
+            if (active && !MediaQuery.disableAnimationsOf(context))
+              ValueListenableBuilder<List<double>>(
+                valueListenable: levels,
+                builder: (_, values, _) => _Waveform(values),
+              ),
+            const SizedBox(height: 8),
             Row(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(
                   active ? Icons.fiber_manual_record : Icons.mic_off_outlined,
+                  size: active ? 14 : 22,
                   color: active ? colors.error : colors.primary,
                 ),
                 const SizedBox(width: 8),
-                Expanded(
+                Flexible(
                   child: Semantics(
                     liveRegion: true,
                     child: Text(
@@ -487,27 +515,43 @@ class _RecordingStatus extends StatelessWidget {
               ],
             ),
             if (active) ...[
-              const SizedBox(height: 16),
-              if (!MediaQuery.disableAnimationsOf(context))
-                ValueListenableBuilder<List<double>>(
-                  valueListenable: levels,
-                  builder: (_, values, _) => _Waveform(values),
-                ),
-              const SizedBox(height: 8),
-              LinearProgressIndicator(
-                value: seconds / 120,
-                minHeight: 8,
-                borderRadius: BorderRadius.circular(8),
-              ),
               const SizedBox(height: 6),
               Text(
                 '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')} / 2:00',
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.titleLarge,
+                style: Theme.of(context).textTheme.headlineLarge,
+              ),
+              const SizedBox(height: 10),
+              LinearProgressIndicator(
+                value: seconds / 120,
+                minHeight: 6,
+                borderRadius: BorderRadius.circular(8),
               ),
             ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _RecordingPair extends StatelessWidget {
+  const _RecordingPair();
+  @override
+  Widget build(BuildContext context) {
+    if (!VocoArt.fits(context)) return const SizedBox.shrink();
+    return ExcludeSemantics(
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Flexible(child: VocoArt(Art.shadowing, height: 176)),
+          Icon(
+            Icons.more_horiz_rounded,
+            color: Theme.of(context).colorScheme.primary,
+            size: 30,
+          ),
+          const Flexible(child: VocoArt(Art.respondent, height: 176)),
+        ],
       ),
     );
   }

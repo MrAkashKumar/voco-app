@@ -1,16 +1,14 @@
-# Voco · Offline communication dictionary
+# Voco · Lesson words and bookmarks
 
 [Spoken grammar workbook](GRAMMAR-PRACTICE.md) · [Architecture](SOLUTION-ARCHITECTURE.md)
 
-**Scope.** A searchable English-to-English learner dictionary for the bundled curriculum. This starter set contains 36 entries, six per stage. Include every highlighted teaching term before release. Label coverage clearly. It cannot define every English word or speak arbitrary typed text.
+The 36 teaching entries are available in context. Voco no longer offers a standalone dictionary or a stage browser. Select a supported word in a model reply and choose Meaning → Save. Growth → Saved words filters only your own bookmarks. Existing bookmarks and paused reviews remain available after an upgrade.
 
 ## Learner experience
 
-- **Practice → Dictionary** opens Search, Browse by stage and Saved. Search words, phrases and common inflections locally. Normalize case, extra spaces, curly apostrophes and punctuation. Rank exact matches first, then alternate forms and prefixes, then spelling suggestions. For “confirming” show confirm. For “confim” suggest confirm without silently changing the search.
 - **Inside a lesson**, tapping a model word plays it immediately. A separate Meaning control opens a sheet at the correct sense, preserving the player position. Provide an accessible word list. For “follow up” select the whole expression. The teaching overlay never covers a live capture or starts another player. Finish or stop recording first.
 - **Entry** shows plain meaning, word type, usage cue, spoken headword, phrase or sentence, normal and slow playback, Save, Practice and Back. Link back to a compatible lesson. A reused spelling can have multiple meanings and pronunciations. Never infer pronunciation from spelling alone.
 - **Practice** hides the example, gives a situation and asks for an original reply. Reveal the model only on request. The learner can mark Again or Comfortable. Review at most five terms per short set, prioritizing unresolved Again items from earlier days, then unseen bookmarks, then the least recently practiced. Allow early exit and resume. No microphone required.
-- **No match** says “This word isn’t in the included dictionary yet.” Offer a nearby spelling or stage browser. Empty Saved offers an example entry. No remote fallback, account or prompt to connect.
 - **Listening checks** disable dictionary lookup until review. In ordinary listening practice, accessing a meaning before submitting counts as help. Never surface reserved voices, answer keys or unreleased transcripts in search.
 
 ## Starter entries

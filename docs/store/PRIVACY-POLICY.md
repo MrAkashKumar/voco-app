@@ -14,7 +14,7 @@ Voco provides English speaking, grammar, vocabulary and listening practice. You 
 |---|---|---|
 | Learning goals, level, display and timing preferences | Adapt lessons and controls | Until changed or reset |
 | Exercise history, dates, timings, quiz choices, help used, reflections and confidence ratings | Resume practice and suggest reviews | Until reset |
-| Dictionary lookups and saved words | Match a search and build a review list | Search text is temporary. Saved words stay until removed or reset. Completed practice remains in history |
+| Bookmark searches and saved words | Match a search and build a review list | Search text is temporary. Saved words stay until removed or reset. Completed practice remains in history |
 | Microphone audio | Listen back and compare your own pronunciation | Unsaved takes are temporary. Saved takes stay until you delete them or reset the app |
 
 The offline app does not send these items to the publisher, advertisers or an AI provider. We do not sell your practice data, track you across apps, use your voice to identify you or train models on your recordings. There are no ads or app-operated analytics in this edition.
@@ -27,9 +27,9 @@ Tap Record to request microphone access. Recording starts only through your acti
 
 Voco keeps its files in private app storage protected by your device. Use a screen lock on shared phones. Anyone who can open your app may see history or play saved takes. Voco has no cloud recovery service. The app requests exclusion from device backups where supported. System backup and phone transfer behavior may vary.
 
-Delete individual takes in Growth → Saved recordings. Remove saved words in Dictionary → Saved. To clear local progress, recordings, saved words and preferences, use Settings → Storage & data → Reset all data. Losing the phone or removing the application can lose this information. We cannot remotely restore it.
+Delete individual takes in Growth → Saved recordings. Remove saved words in Growth → Saved words. To clear local progress, recordings, saved words and preferences, use Settings → Storage & data → Reset all data. Losing the phone or removing the application can lose this information. We cannot remotely restore it.
 
-Export is optional. You select where a CSV copy of practice results goes. The report excludes recordings, dictionary queries and private file paths. Your chosen file provider may sync a copy under its own policies. To keep it offline, select local device storage. Manage copies separately. Resetting Voco cannot erase them.
+Export is optional. You select where a CSV copy of practice results goes. The report excludes recordings, bookmark searches and private file paths. Your chosen file provider may sync a copy under its own policies. To keep it offline, select local device storage. Manage copies separately. Resetting Voco cannot erase them.
 
 ## Outside the app
 

@@ -54,6 +54,7 @@ Future<void> _finishClip(
   await _tap(t, 'Play clip');
   if (replay) await _tap(t, 'Replay');
   for (final q in [clip.main, clip.detail]) {
+    if (q == clip.detail) await _tap(t, 'Next question');
     await _tap(t, q.answers[(q.key + (wrong ? 1 : 0)) % 3]);
   }
   expect(find.textContaining(clip.main.reason), findsNothing);
@@ -61,6 +62,26 @@ Future<void> _finishClip(
 }
 
 void main() {
+  testWidgets(
+    'each illustrated region opens its own clips on a compact phone',
+    (t) async {
+      final store = widgetStore();
+      await t.binding.setSurfaceSize(const Size(320, 568));
+      addTearDown(() => t.binding.setSurfaceSize(null));
+      await _mount(t, store, const WorldPage());
+      for (final (index, region) in regions.indexed) {
+        await _tap(t, region);
+        expect(find.text('$region · Practice').hitTestable(), findsOneWidget);
+        final firstClip = topics[passages[index].topic];
+        await _tap(t, firstClip);
+        expect(find.text('$firstClip · $region'), findsOneWidget);
+        await t.binding.handlePopRoute();
+        await t.pumpAndSettle();
+      }
+      expect(store.history, isEmpty);
+    },
+  );
+
   test('24 unique clips and reserved forms outside training', () {
     expect(checkpoints, hasLength(8));
     expect(
@@ -87,6 +108,7 @@ void main() {
       if (action == 'Replay') await _tap(t, 'Play clip');
       await _tap(t, action);
       await _tap(t, 'Labels');
+      await _tap(t, 'Next question');
       await _tap(t, 'Three today');
       await _tap(t, 'Check both answers');
       expect(store.history.single.assisted, action != 'Play clip');
@@ -104,6 +126,7 @@ void main() {
     );
     await _tap(t, 'Play clip');
     await _tap(t, 'Boxes');
+    await _tap(t, 'Next question');
     await _tap(t, 'Thursday');
     await _tap(t, 'Check both answers');
     expect(store.history.single.assisted, isTrue);
@@ -127,6 +150,7 @@ void main() {
     expect(find.text('Labels'), findsNothing);
     await _tap(t, 'Transcript');
     await _tap(t, 'Labels');
+    await _tap(t, 'Next question');
     await _tap(t, 'Three today');
     await _tap(t, 'Check both answers');
     expect(store.history.single.assisted, isTrue);

@@ -6,16 +6,21 @@ import '../audio.dart';
 import '../data/store.dart';
 import '../shared/components.dart';
 import '../shared/art.dart';
-import '../language/language.dart'
-    show GrammarPage, DictionaryPage, showLessonTip;
+import '../language/language.dart' show GrammarPage, showLessonTip;
 import '../language/model_reply.dart';
 import 'curriculum.dart';
+import 'practice_art.dart';
+import 'mouth_art.dart';
+
 import 'world_content.dart';
 
 export 'curriculum.dart';
 
 part 'course.dart';
+part 'communication.dart';
 part 'drills.dart';
+part 'pace_guide.dart';
+part 'mouth_guide.dart';
 part 'workout.dart';
 part 'world.dart';
 part 'checkpoint.dart';
@@ -23,16 +28,25 @@ part 'world_state.dart';
 part 'explore.dart';
 
 enum _Area {
-  studio('Studio', Icons.mic_rounded, 12),
-  arena('Arena', Icons.campaign_rounded, 35),
-  world('World', Icons.public_rounded, 16),
-  speak('Speak', Icons.bolt_rounded, 14),
-  connect('Connect', Icons.forum_rounded, 8);
+  studio('Studio', Icons.mic_rounded),
+  arena('Arena', Icons.campaign_rounded),
+  world('World', Icons.public_rounded),
+  speak('Speak', Icons.bolt_rounded),
+  connect('Connect', Icons.forum_rounded);
 
-  const _Area(this.label, this.icon, this.count);
+  const _Area(this.label, this.icon);
   final String label;
   final IconData icon;
-  final int count;
+}
+
+extension on _Area {
+  int get count => switch (this) {
+    _Area.studio => studio.length,
+    _Area.arena => arena.length,
+    _Area.world => passages.length,
+    _Area.speak => speak.length,
+    _Area.connect => connect.length,
+  };
 }
 
 typedef _Slot = (_Area, int);
@@ -55,6 +69,7 @@ Widget? activityFor(String item, {WorldMedia media = const WorldMedia()}) {
   if (parts.length != 2) return null;
   final i = int.tryParse(parts.last);
   if (i == null || i < 0) return null;
+  if (parts.first == 'skill' && i < speakingSkills.length) return _SkillPage(i);
   if (parts.first == 'course' && i < lessons.length) return _LessonPage(i);
   for (final area in _Area.values) {
     if (area.name == parts.first && i < area.count) {
@@ -92,6 +107,12 @@ class PracticePage extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             _languageTiles(context),
+            const SizedBox(height: 10),
+            _PracticeLink(
+              'Mouth movements',
+              Art.speaker,
+              () => openStudy(context, const _SoundLibrary()),
+            ),
             const _Explore(),
             for (final area in _Area.values)
               Padding(
@@ -117,7 +138,13 @@ class PracticePage extends StatelessWidget {
         MediaQuery.sizeOf(context).width >= 320;
     final tiles = [
       _tile(context, 'Grammar Studio', butter, Art.notes, const GrammarPage()),
-      _tile(context, 'Dictionary', mint, Art.book, const DictionaryPage()),
+      _tile(
+        context,
+        'Speaking skills',
+        mint,
+        Art.partner,
+        const CommunicationPage(),
+      ),
     ];
     return sideBySide
         ? IntrinsicHeight(
@@ -154,7 +181,7 @@ class PracticePage extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             if (VocoArt.fits(context))
-              SizedBox(height: 62, width: 90, child: VocoArt(art, height: 62)),
+              SizedBox(height: 68, width: 96, child: VocoArt(art, height: 68)),
             Text(
               label,
               textAlign: TextAlign.center,
@@ -324,7 +351,7 @@ class _LibraryState extends State<_Library> {
     final isArena = area == _Area.arena;
     final suggestion = isArena ? _arenaLevel(store) : 0;
     final filter = selected ?? suggestion;
-    final choices = List.generate(7, (i) => '${i + 1}');
+    final choices = List.generate(arenaCues.length, (i) => '${i + 1}');
     final attempted = store.history
         .where((row) => row.area == area.label)
         .map((row) => row.item)
@@ -339,7 +366,27 @@ class _LibraryState extends State<_Library> {
         _Area.connect => 'Listen & respond',
       },
       [
-        for (var i = 0; i < area.count; i++)
+        if (area == _Area.studio)
+          Text(
+            'Voice foundations',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+        if (isArena)
+          Text(
+            'Level ${filter + 1} · ${arenaCues[filter]}',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+        for (var i = 0; i < area.count; i++) ...[
+          if (area == _Area.studio && i == voiceDrills.length)
+            Text(
+              'Mouth movements',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+          if (area == _Area.studio && i == 12)
+            Text(
+              'Everyday expression',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
           if (!isArena || i ~/ 5 == filter)
             StudyLink(
               _title((area, i)),
@@ -351,10 +398,18 @@ class _LibraryState extends State<_Library> {
                   ? 'Practice again'
                   : null,
             ),
+        ],
       ],
       intro: [
         if (isArena)
           Note(Text(_arenaReason(store, suggestion)))
+        else if (area == _Area.studio)
+          const ArtPair(
+            Art.speaker,
+            child: Text(
+              'Try one phrase at a time. Record a take, listen back and change one thing.',
+            ),
+          )
         else
           VocoArt(_artFor(area), height: 104),
         if (isArena)
@@ -389,7 +444,10 @@ Map<int, Attempt> _arenaRatings(VocoStore store) {
 }
 
 String _arenaReason(VocoStore store, int level) {
-  final initial = (_number(store, 'level', 1) - 1).clamp(0, 6);
+  final initial = (_number(store, 'level', 1) - 1).clamp(
+    0,
+    arenaCues.length - 1,
+  );
   final prefix = 'Suggested level ${level + 1}.';
   if (level == initial) {
     return '$prefix Based on your starting preference. Try two different phrases on separate days and mark each Comfortable when ready.';
@@ -404,9 +462,9 @@ String _arenaReason(VocoStore store, int level) {
 }
 
 int _arenaLevel(VocoStore store) {
-  var level = (_number(store, 'level', 1) - 1).clamp(0, 6);
+  var level = (_number(store, 'level', 1) - 1).clamp(0, arenaCues.length - 1);
   final latest = _arenaRatings(store);
-  while (level < 6) {
+  while (level + 1 < arenaCues.length) {
     final dates = latest.entries
         .where((e) => e.key ~/ 5 == level && e.value.rating == 'Comfortable')
         .map((e) => dateKey(e.value.date))
@@ -417,8 +475,20 @@ int _arenaLevel(VocoStore store) {
   return level;
 }
 
+/// Keep the tappable phrase prominent without fighting system text scaling.
+double _phraseSize(BuildContext context, double preferred) {
+  final size = MediaQuery.sizeOf(context);
+  if (size.width < 360 ||
+      size.height < 480 ||
+      MediaQuery.textScalerOf(context).scale(16) > 20) {
+    return 22;
+  }
+  return preferred;
+}
+
 class _Review extends StatefulWidget {
-  const _Review(this.onFinish, this.label);
+  const _Review(this.onFinish, this.label, {this.focusFirst = false});
+  final bool focusFirst;
   final Future<bool> Function(String?, String?, int?) onFinish;
   final String label;
   @override
@@ -447,7 +517,11 @@ class _ReviewState extends State<_Review> {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       Reflection(rating, (v) => setState(() => rating = v)),
+      if (!widget.focusFirst) _submit(),
       ExpansionTile(
+        minTileHeight: 48,
+        shape: const Border(),
+        collapsedShape: const Border(),
         title: const Text('Focus & confidence'),
         tilePadding: EdgeInsets.zero,
         children: [
@@ -477,8 +551,15 @@ class _ReviewState extends State<_Review> {
           ),
         ],
       ),
-      const SizedBox(height: 12),
-      FilledButton(onPressed: busy ? null : _finish, child: Text(widget.label)),
+      if (widget.focusFirst) _submit(),
     ],
+  );
+
+  Widget _submit() => Padding(
+    padding: const EdgeInsets.only(top: 6),
+    child: FilledButton(
+      onPressed: busy ? null : _finish,
+      child: Text(widget.label),
+    ),
   );
 }

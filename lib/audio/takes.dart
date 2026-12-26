@@ -66,6 +66,20 @@ class _Take {
   final List<double> levels;
   bool saved;
   String get name => path.split('/').last;
+  String dayLabel(BuildContext context) {
+    final stamp = DateTime.tryParse(date);
+    if (stamp == null) return 'Unknown date';
+    final now = DateTime.now();
+    if (DateUtils.isSameDay(stamp, now)) return 'Today';
+    if (DateUtils.isSameDay(
+      stamp,
+      DateTime(now.year, now.month, now.day - 1),
+    )) {
+      return 'Yesterday';
+    }
+    return MaterialLocalizations.of(context).formatMediumDate(stamp);
+  }
+
   String get date {
     final stamp = int.tryParse(name.split('.').first);
     if (stamp == null || stamp.abs() > 8640000000000000) return 'Unknown date';
@@ -191,23 +205,25 @@ class _TakesState extends State<TakesPage> {
               padding: const EdgeInsets.all(24),
               children: [
                 const SizedBox(height: 24),
-                const VocoArt(Art.headphones, height: 170),
+                const _MicrophoneArt(),
                 const SizedBox(height: 16),
                 Text(
                   'No saved takes yet',
-                  style: Theme.of(context).textTheme.headlineSmall,
+                  style: Theme.of(context).textTheme.headlineLarge,
                   textAlign: TextAlign.center,
                 ),
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 24),
                   child: Text(
-                    'Record and save a take during speaking practice. You can also practice without recording.',
+                    'Record a take during speaking practice, then tap Save. You can always practice without recording.',
                     textAlign: TextAlign.center,
                   ),
                 ),
                 FilledButton(
                   onPressed: () => Navigator.maybePop(context),
-                  child: const Text('Go back'),
+                  child: Text(
+                    widget.prompt == null ? 'Go back' : 'Back to practice',
+                  ),
                 ),
               ],
             );
@@ -246,11 +262,28 @@ class _TakesState extends State<TakesPage> {
                 );
               }
               final take = takes[i - 1];
-              return _TakeRow(
-                take,
-                take.prompt,
-                null,
-                delete: () => _delete(take),
+              final day = take.dayLabel(context);
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (i == 1 || takes[i - 2].dayLabel(context) != day)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(4, 8, 4, 6),
+                      child: Semantics(
+                        header: true,
+                        child: Text(
+                          day,
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                      ),
+                    ),
+                  _TakeRow(
+                    take,
+                    take.prompt,
+                    null,
+                    delete: () => _delete(take),
+                  ),
+                ],
               );
             },
           );
@@ -272,9 +305,17 @@ class _TakeRow extends StatelessWidget {
   final _Take take;
   final String label;
   final VoidCallback? save, delete;
+  Widget _toggle(BuildContext context, String action, IconData icon) =>
+      IconButton.filled(
+        tooltip: '$action $label',
+        onPressed: () => _toggleTake(context, take.path),
+        icon: Icon(icon),
+      );
   @override
   Widget build(BuildContext context) => Card(
-    color: !alternate
+    color: delete != null
+        ? Theme.of(context).colorScheme.surface
+        : !alternate
         ? Theme.of(context).colorScheme.secondaryContainer
         : Theme.of(context).colorScheme.tertiaryContainer,
     child: Padding(
@@ -286,32 +327,69 @@ class _TakeRow extends StatelessWidget {
           Text(
             '${delete == null ? '' : '${take.date} · '}${(take.ms / 1000).toStringAsFixed(1)} s',
           ),
-          _Waveform(take.levels),
-          Wrap(
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              IconButton.filled(
-                tooltip: 'Play $label',
-                onPressed: () => _play(context, take.path),
-                icon: const Icon(Icons.play_arrow),
-              ),
-              IconButton(
-                tooltip: 'Stop playback',
-                onPressed: _silence,
-                icon: const Icon(Icons.stop),
-              ),
-              if (delete != null)
-                IconButton(
-                  tooltip: 'Delete take',
-                  onPressed: delete,
-                  icon: const Icon(Icons.delete_outline),
-                )
-              else
-                TextButton(
-                  onPressed: save,
-                  child: Text(take.saved ? 'Saved' : 'Save $label'),
-                ),
-            ],
+          if (MediaQuery.sizeOf(context).width < 350) _Waveform(take.levels),
+          ValueListenableBuilder(
+            valueListenable: _activeTake,
+            builder: (context, active, _) {
+              final selected = active?.path == take.path;
+              return Row(
+                children: [
+                  if (selected && active!.loading)
+                    IconButton.filled(
+                      tooltip: 'Cancel loading',
+                      onPressed: _silence,
+                      icon: const SizedBox.square(
+                        dimension: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      ),
+                    )
+                  else if (selected)
+                    StreamBuilder<PlayerState>(
+                      stream: _player!.playerStateStream,
+                      initialData: _player!.playerState,
+                      builder: (context, snapshot) {
+                        final state = snapshot.requireData;
+                        final playing =
+                            state.playing &&
+                            state.processingState != ProcessingState.completed;
+                        return _toggle(
+                          context,
+                          playing ? 'Pause' : 'Resume',
+                          playing ? Icons.pause : Icons.play_arrow,
+                        );
+                      },
+                    )
+                  else
+                    _toggle(context, 'Play', Icons.play_arrow),
+                  if (MediaQuery.sizeOf(context).width >= 350)
+                    Expanded(child: _Waveform(take.levels)),
+                  IconButton(
+                    tooltip: 'Stop playback',
+                    onPressed: selected ? _silence : null,
+                    icon: const Icon(Icons.stop),
+                  ),
+                  if (delete != null)
+                    IconButton(
+                      tooltip: 'Delete take',
+                      onPressed: delete,
+                      icon: const Icon(Icons.delete_outline),
+                    )
+                  else
+                    Flexible(
+                      child: TextButton(
+                        onPressed: save,
+                        child: Text(
+                          take.saved ? 'Saved' : 'Save $label',
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ),
+                ],
+              );
+            },
           ),
         ],
       ),
@@ -351,25 +429,102 @@ class _Waveform extends StatelessWidget {
   Widget build(BuildContext context) {
     if (levels.isEmpty) return const SizedBox.shrink();
     return ExcludeSemantics(
-      child: SizedBox(
-        height: 48,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            for (final value in levels)
-              Expanded(
-                child: Center(
-                  child: Container(
-                    width: 4,
-                    height: 3 + value * 41,
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.primary,
-                      borderRadius: BorderRadius.circular(5),
-                    ),
-                  ),
+      child: RepaintBoundary(
+        child: CustomPaint(
+          size: const Size(double.infinity, 48),
+          painter: _LevelBars(levels, Theme.of(context).colorScheme.primary),
+        ),
+      ),
+    );
+  }
+}
+
+class _LevelBars extends CustomPainter {
+  const _LevelBars(this.samples, this.color);
+  final List<double> samples;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (samples.isEmpty || size.isEmpty) return;
+    final pitch = size.width / samples.length;
+    final pen = Paint()
+      ..color = color
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = (pitch * .58).clamp(1.0, 5.0);
+    final mid = size.height / 2;
+    for (final (index, value) in samples.indexed) {
+      final x = (index + .5) * pitch;
+      final radius = (mid - 3) * value.clamp(0.0, 1.0);
+      canvas.drawLine(Offset(x, mid - radius), Offset(x, mid + radius), pen);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_LevelBars old) =>
+      samples != old.samples || color != old.color;
+}
+
+/// Decorative sound bars are kept separate from measured take waveforms.
+class _MicrophoneArt extends StatelessWidget {
+  const _MicrophoneArt();
+
+  @override
+  Widget build(BuildContext context) {
+    if (!VocoArt.fits(context)) return const SizedBox.shrink();
+    final colors = Theme.of(context).colorScheme;
+    return ExcludeSemantics(
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: SizedBox(
+          width: 344,
+          height: 205,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Positioned(
+                top: 12,
+                child: CircleAvatar(
+                  radius: 84,
+                  backgroundColor: colors.secondaryContainer,
                 ),
               ),
-          ],
+              for (final side in [-1.0, 1.0])
+                Align(
+                  alignment: Alignment(side, 0),
+                  child: Icon(
+                    Icons.graphic_eq_rounded,
+                    color: colors.primary,
+                    size: 76,
+                  ),
+                ),
+              Positioned(
+                top: 0,
+                child: Icon(
+                  Icons.headphones_rounded,
+                  size: 188,
+                  color: colors.primary,
+                ),
+              ),
+              Positioned(
+                bottom: 0,
+                child: Icon(
+                  Icons.mic_rounded,
+                  color: colors.onSurface,
+                  size: 124,
+                ),
+              ),
+              const Positioned(
+                top: 4,
+                right: 56,
+                child: Icon(
+                  Icons.auto_awesome_rounded,
+                  color: Color(0xffffbf21),
+                  size: 38,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

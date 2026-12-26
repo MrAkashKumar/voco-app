@@ -5,6 +5,7 @@ import '../data/store.dart';
 import '../shared/components.dart';
 import '../shared/art.dart';
 import 'content.dart';
+import 'study_art.dart';
 import 'model_reply.dart';
 import 'lookup.dart' show localDay;
 import 'playback.dart';
@@ -60,14 +61,10 @@ class GrammarPage extends StatelessWidget {
           Row(
             children: [
               if (MediaQuery.sizeOf(context).width >= 360 &&
-                  MediaQuery.sizeOf(context).height >= 480 &&
-                  MediaQuery.textScalerOf(context).scale(16) < 21)
-                Image.asset(
-                  'assets/listener.png',
-                  width: 108,
-                  excludeFromSemantics: true,
-                ),
-              const SizedBox(width: 10),
+                  VocoArt.fits(context)) ...[
+                const VocoArt(Art.coach, height: 116),
+                const SizedBox(width: 10),
+              ],
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -178,9 +175,17 @@ String _stageGoal(int number) => switch (number) {
   _ => 'Agree on a plan and a backup.',
 };
 
-class _StagePage extends StatelessWidget {
+class _StagePage extends StatefulWidget {
   const _StagePage(this.stage);
   final GrammarStage stage;
+
+  @override
+  State<_StagePage> createState() => _StagePageState();
+}
+
+class _StagePageState extends State<_StagePage> {
+  GrammarStage get stage => widget.stage;
+  bool _comparing = false;
 
   @override
   Widget build(BuildContext context) {
@@ -194,8 +199,8 @@ class _StagePage extends StatelessWidget {
             .where((task) => store.get('done.${task.id}') != 'yes')
             .firstOrNull;
     return StudyPage(
-      'Grammar Studio',
-      stage.title,
+      _comparing ? 'Stage ${stage.number} · ${stage.title}' : 'Grammar Studio',
+      _comparing && stage.number == 3 ? 'Polite questions' : stage.title,
       [
         for (final task in stage.situations)
           StudyLink(
@@ -239,39 +244,62 @@ class _StagePage extends StatelessWidget {
           ),
       ],
       intro: [
-        ArtPair(
-          _stageArt(stage.number),
-          height: 110,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Tag('Stage ${stage.number}'),
-              const SizedBox(height: 6),
-              Text(
-                _stageGoal(stage.number),
-                style: Theme.of(
-                  context,
-                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-              ),
-            ],
+        Offstage(
+          offstage: _comparing,
+          child: ArtPair(
+            _stageArt(stage.number),
+            height: 128,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Tag('Stage ${stage.number}'),
+                const SizedBox(height: 6),
+                Text(
+                  _stageGoal(stage.number),
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
         ExpansionTile(
+          minTileHeight: 48,
+          tilePadding: EdgeInsets.zero,
+          shape: const Border(),
+          collapsedShape: const Border(),
+          onExpansionChanged: (open) => setState(() => _comparing = open),
           title: const Text('Compare examples'),
-          leading: const Icon(Icons.headphones_rounded),
+          leading: _comparing && VocoArt.fits(context)
+              ? const SizedBox.square(
+                  dimension: 48,
+                  child: VocoArt(Art.headphones, height: 48),
+                )
+              : const Icon(Icons.headphones_rounded),
           children: [
             for (final pattern in stage.patterns) ...[
               Align(alignment: Alignment.centerLeft, child: Tag(pattern.label)),
               const SizedBox(height: 8),
               ModelReply(
                 pattern.sentence,
+                phraseSize: 22,
                 emphasis: stage.number == 3 && pattern.label == 'Polite'
                     ? 'when it starts'
                     : null,
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 4),
             ],
-            Note(Text(stage.focus), color: butter),
+            Note(
+              Row(
+                children: [
+                  const Icon(Icons.menu_book_rounded),
+                  const SizedBox(width: 10),
+                  Expanded(child: Text(stage.focus)),
+                ],
+              ),
+              color: butter,
+            ),
             const SizedBox(height: 10),
             FilledButton(
               onPressed: () =>
@@ -290,6 +318,33 @@ class _StagePage extends StatelessWidget {
       return 'Completed · Practice again';
     }
     return '$step of ${task.prompts.length} prompts';
+  }
+}
+
+/// Pair a speaker and a calendar for the scheduling prompt. Use the same
+/// bundled tiles as the stage overview so the scene stays sharp at any width.
+class _PromptScene extends StatelessWidget {
+  const _PromptScene(this.stage);
+  final int stage;
+
+  @override
+  Widget build(BuildContext context) {
+    if (stage != 3 || !VocoArt.fits(context)) {
+      return VocoArt(_stageArt(stage), height: 166);
+    }
+    return LayoutBuilder(
+      builder: (context, bounds) {
+        final side = (bounds.maxWidth * .49).clamp(0.0, 175.0);
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            VocoArt(Art.speaker, height: side),
+            VocoArt(Art.calendar, height: side * .88),
+          ],
+        );
+      },
+    );
   }
 }
 
@@ -323,7 +378,7 @@ class _PromptsState extends State<_Prompts> with StudyClock {
       context,
       'Pause practice?',
       (sheet) => [
-        const VocoArt(Art.book, height: 102),
+        const StudyArt(StudyScene.pause, height: 130),
         Note(
           Text(
             '${widget.task.title} · Prompt ${_index + 1} of ${widget.task.prompts.length}',
@@ -406,7 +461,7 @@ class _PromptsState extends State<_Prompts> with StudyClock {
       task.title,
       _revealed ? 'One way to say it' : 'Say it first',
       [
-        if (!_revealed) VocoArt(_stageArt(widget.stage.number), height: 158),
+        if (!_revealed) _PromptScene(widget.stage.number),
         if (!_revealed && task.id == '3A' && _index == 1)
           const Text('You heard “ten”.'),
         Text(prompt.cue, style: Theme.of(context).textTheme.titleLarge),
@@ -486,7 +541,22 @@ Future<void> showLessonTip(BuildContext context, int number, String example) {
             runSpacing: 8,
             alignment: WrapAlignment.spaceBetween,
             crossAxisAlignment: WrapCrossAlignment.center,
-            children: [Text('Use ${item.$1} for ${item.$2}.'), Tag(item.$3)],
+            children: [
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(switch (item.$1) {
+                    'on' => Icons.calendar_today_outlined,
+                    'at' => Icons.access_time_rounded,
+                    'in' => Icons.wb_twilight_rounded,
+                    _ => Icons.event_available_outlined,
+                  }, color: Theme.of(sheet).colorScheme.primary),
+                  const SizedBox(width: 8),
+                  Flexible(child: Text('Use ${item.$1} for ${item.$2}.')),
+                ],
+              ),
+              Tag(item.$3),
+            ],
           ),
       ] else
         Note(Text(stage.focus), color: butter),

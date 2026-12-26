@@ -115,7 +115,6 @@ coverage/
 app.*.symbols
 
 # builds
-builds
 .DS_Store
 *.zip
 

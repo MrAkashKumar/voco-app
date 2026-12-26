@@ -8,7 +8,7 @@ import 'view_audit.dart';
 Future<void> languageViews(ViewAudit a) async {
   await a.store.reset();
   await _grammar(a);
-  await _dictionary(a);
+  await _communication(a);
   await _history(a);
   await _dark(a);
 }
@@ -76,23 +76,19 @@ Future<void> _grammar(ViewAudit a) async {
   expect(find.text('Prompt 2 of 3'), findsOneWidget);
 }
 
-Future<void> _dictionary(ViewAudit a) async {
-  await a.open(const DictionaryPage());
-  await a.shot('20a', 'Offline dictionary');
-  await a.tap('Browse');
-  await a.shot('20b', 'Browse stages');
-  await a.tap('Clarify');
-  await a.shot('20c', 'Clarify vocabulary');
-  await a.open(const DictionaryPage(query: 'confirming'));
-  expect(find.text('“confirming” is a form of “confirm”.'), findsOneWidget);
-  await a.shot('21a', 'Inflected search');
-  await a.open(const DictionaryPage(query: 'confim'));
-  expect(find.text('Did you mean…'), findsOneWidget);
-  await a.shot('21b', 'Spelling suggestion');
-  await a.open(const DictionaryPage(query: 'telescope'));
-  expect(find.text('No match yet'), findsOneWidget);
-  await a.shot('21c', 'No local result');
-
+Future<void> _communication(ViewAudit a) async {
+  await a.open(const CommunicationPage());
+  await a.shot('20a', 'Communication skills');
+  await a.tap('Invite a reply');
+  await a.shot('20b', 'Learn from a model');
+  await a.tap('Try it aloud');
+  await a.shot('20c', 'Speak in a new situation');
+  await a.tap('Check my reply');
+  await a.shot('21a', 'Reflect on your reply');
+  await a.tap('Comfortable');
+  await a.shot('21b', 'Practice progress');
+  await a.tap('Ask for specifics');
+  await a.shot('21c', 'Ask a clear question');
   final words = [
     'confirm',
     'afternoon',
@@ -111,7 +107,7 @@ Future<void> _dictionary(ViewAudit a) async {
   await a.tap('Save');
   await a.shot('22c', 'Saved phrase entry');
   await a.store.set('savedWords', '[]');
-  await a.open(const DictionaryPage(saved: true));
+  await a.open(const SavedWordsPage());
   await a.shot('23a', 'Empty bookmarks');
   await a.store.set(
     'savedWords',
@@ -121,7 +117,7 @@ Future<void> _dictionary(ViewAudit a) async {
   await a.tap('Reveal example');
   await a.tap('Comfortable');
   await a.tap('Next word');
-  await a.open(const DictionaryPage(saved: true));
+  await a.open(const SavedWordsPage());
   await a.shot('23b', 'Bookmarks with paused review');
   final unsave = find.byTooltip('Unsave confirm');
   await a.show(unsave);
@@ -175,12 +171,8 @@ Future<void> _history(ViewAudit a) async {
 }
 
 Future<void> _dark(ViewAudit a) async {
-  await a.open(const DictionaryPage(query: 'cl'), dark: true);
-  await a.shot(
-    '26a',
-    'Dark dictionary search',
-    note: 'OS keyboard is outside the Flutter capture.',
-  );
+  await a.open(const CommunicationPage(), dark: true);
+  await a.shot('26a', 'Dark communication skills');
   await a.open(activityFor('course-4')!, dark: true);
   await a.tap('Next');
   await a.tap('Words & meanings');

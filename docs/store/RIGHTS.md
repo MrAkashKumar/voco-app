@@ -4,9 +4,10 @@ Maintain one internal row per asset before packaging. Keep contracts and real co
 
 | Asset family | Approval evidence | Current status |
 |---|---|---|
-| Grammar examples, dictionary definitions and phrases | Authorship or permission for commercial offline redistribution, edits and future versions. Independent language review | Draft |
+| Grammar examples, word definitions and phrases | Authorship or permission for commercial offline redistribution, edits and future versions. Independent language review | Draft |
 | Voices, words, sentences and accents | Consent and licence for relevant devices, regions, retention of installed copies, segmentation, speed changes, attribution and commercial use | Pending recordings |
 | Art, brand, icons and fonts | Origin, usage terms, distinctiveness and name clearance per market. Review mockups separately from shipped artwork | Pending |
+| [Practice portraits](../../assets/portraits.png) | Generated with the built-in image tool from the welcome artwork. [Prompt and provenance](../mockups/PROMPTS.md#practice-portraits). | Development asset, publisher review pending |
 | [Shared illustration atlas](../../assets/scenes.png) | Generated with the built-in image tool using the existing welcome illustration. [Prompt and provenance](../mockups/PROMPTS.md#phase-1-illustration-atlas). Review the art and source reference for store use. | Development asset, publisher review pending |
 | Libraries, codecs and data | Exact version, licence, notice text, redistribution obligations and source offers where relevant | Pending build |
 

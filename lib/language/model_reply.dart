@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../audio.dart';
 import '../data/store.dart';
 import '../shared/components.dart';
-import 'dictionary.dart';
+import 'lesson_words.dart';
 import 'content.dart';
 import 'lookup.dart';
 import 'playback.dart';
@@ -15,7 +15,12 @@ class ModelReply extends StatefulWidget {
     super.key,
     this.allowMeanings = true,
     this.emphasis,
+    this.phraseSize,
   });
+
+  /// Optional base size for exercises where the phrase is the main prompt.
+  /// The device's text scaler still applies to every word.
+  final double? phraseSize;
   final bool allowMeanings;
   final String sentence;
 
@@ -84,7 +89,8 @@ class _ModelReplyState extends State<ModelReply> {
       _selection = unit;
       _position = position;
     });
-    playClip(context, unit ?? _groups.join(' '));
+    final phrase = unit ?? _groups.join(' ');
+    if (hasClip(phrase)) playClip(context, phrase);
   }
 
   @override
@@ -99,7 +105,7 @@ class _ModelReplyState extends State<ModelReply> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _words(),
-              const Divider(height: 16),
+              const Divider(height: 12),
               if (selected != null) _selectionBar(selected),
               Playback(selected ?? full),
               if (selected != null)
@@ -108,7 +114,9 @@ class _ModelReplyState extends State<ModelReply> {
                   child: OutlinedButton.icon(
                     onPressed: () => _select(null),
                     icon: const Icon(Icons.play_arrow_rounded),
-                    label: const Text('Play full example'),
+                    label: Text(
+                      hasClip(full) ? 'Play full example' : 'Show full example',
+                    ),
                   ),
                 ),
             ],
@@ -118,11 +126,17 @@ class _ModelReplyState extends State<ModelReply> {
           key: ValueKey(widget.sentence),
           initiallyExpanded: VocoStore.of(context).get('wordLists') == 'yes',
           tilePadding: EdgeInsets.zero,
+          minTileHeight: 48,
+          childrenPadding: const EdgeInsets.only(bottom: 6),
           shape: const Border(),
           collapsedShape: const Border(),
           leading: const Icon(Icons.format_list_bulleted_rounded),
           title: Text(
-            widget.allowMeanings ? 'Words & meanings' : 'Hear each word',
+            widget.allowMeanings
+                ? 'Words & meanings'
+                : hasClip(full)
+                ? 'Hear each word'
+                : 'Words',
           ),
           children: [
             for (final (i, group) in _groups.indexed) ...[
@@ -141,11 +155,29 @@ class _ModelReplyState extends State<ModelReply> {
 
   Widget _words() {
     final theme = Theme.of(context);
+    final size = MediaQuery.sizeOf(context);
+    final long = widget.sentence.length > 64;
+    final fontSize =
+        widget.phraseSize ??
+        (size.width < 360 || long
+            ? 22.0
+            : size.height < 480
+            ? 24.0
+            : 26.0);
     return Wrap(
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         for (final (i, words) in _units.indexed) ...[
-          if (i > 0) const Text(' / '),
+          if (i > 0)
+            ExcludeSemantics(
+              child: Text(
+                ' / ',
+                style: TextStyle(
+                  color: theme.colorScheme.primary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
           for (final (j, unit) in words.indexed)
             Semantics(
               selected: _position == (i, j),
@@ -153,21 +185,25 @@ class _ModelReplyState extends State<ModelReply> {
                 onPressed: () => _select(unit, (i, j)),
                 style: TextButton.styleFrom(
                   minimumSize: const Size(48, 48),
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  padding: const EdgeInsets.symmetric(horizontal: 3),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  backgroundColor: _marked(i, j)
-                      ? paperColor(context, butter)
-                      : null,
-                  foregroundColor: theme.colorScheme.onSurface,
+                  backgroundColor: _marked(i, j) ? butter : null,
+                  foregroundColor: _marked(i, j)
+                      ? ink
+                      : theme.colorScheme.onSurface,
                   textStyle: theme.textTheme.titleMedium?.copyWith(
-                    fontSize: MediaQuery.sizeOf(context).width < 360 ? 19 : 21,
-                    height: 1.22,
-                    fontWeight: FontWeight.w800,
+                    fontSize: fontSize,
+                    height: 1.13,
+                    letterSpacing: -.55,
+                    fontWeight: FontWeight.w900,
                   ),
                 ),
-                child: Text(unit, semanticsLabel: 'Hear $unit'),
+                child: Text(
+                  unit,
+                  semanticsLabel: hasClip(unit) ? 'Hear $unit' : 'Select $unit',
+                ),
               ),
             ),
         ],
@@ -181,15 +217,16 @@ class _ModelReplyState extends State<ModelReply> {
       spacing: 8,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        ValueListenableBuilder<String?>(
+        ValueListenableBuilder<PlayingClip?>(
           valueListenable: activeClip,
           builder: (context, active, _) => Semantics(
             liveRegion: true,
             child: Text(
-              active == unit ? 'Playing “$unit”' : 'Selected · $unit',
-              style: Theme.of(
-                context,
-              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+              active?.text == unit ? 'Playing “$unit”' : 'Selected · $unit',
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w800,
+                fontSize: 18,
+              ),
             ),
           ),
         ),
@@ -229,20 +266,25 @@ class _ModelReplyState extends State<ModelReply> {
           children: [
             TextButton.icon(
               style: TextButton.styleFrom(
-                textStyle: Theme.of(
-                  context,
-                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-                foregroundColor: Theme.of(context).colorScheme.onSurface,
+                textStyle: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  fontSize: 20,
+                ),
+                foregroundColor: _selection == unit && _position == position
+                    ? ink
+                    : Theme.of(context).colorScheme.onSurface,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                 ),
                 backgroundColor: _selection == unit && _position == position
-                    ? paperColor(context, butter)
+                    ? butter
                     : null,
                 minimumSize: const Size(48, 48),
               ),
               onPressed: () => _select(unit, position),
-              icon: const Icon(Icons.volume_up_outlined),
+              icon: Icon(
+                hasClip(unit) ? Icons.volume_up_outlined : Icons.text_fields,
+              ),
               label: Text(unit),
             ),
             ListenButton(text: unit, slow: true),

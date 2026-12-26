@@ -113,7 +113,7 @@ class _StageTile extends StatelessWidget {
           if (active &&
               VocoArt.fits(context) &&
               MediaQuery.sizeOf(context).width >= 360)
-            const SizedBox(width: 50, child: VocoArt(Art.calendar, height: 46)),
+            const SizedBox(width: 62, child: VocoArt(Art.calendar, height: 58)),
         ],
       ),
       children: [
@@ -264,8 +264,8 @@ class _LessonState extends State<_LessonPage> with StudyClock {
     },
     [
       ..._body(),
-      if (step >= 2)
-        RecorderPanel(prompt: '${lesson.title} · ${_steps[step.clamp(2, 4)]}'),
+      if (step >= 2 && step < 5)
+        RecorderPanel(prompt: '${lesson.title} · ${_steps[step]}'),
       if (step == 5) ...[
         OutlinedButton.icon(
           onPressed: busy ? null : () => _move(4),
@@ -273,6 +273,7 @@ class _LessonState extends State<_LessonPage> with StudyClock {
           label: const Text('Try my reply again'),
         ),
         _Review(_finish, 'Finish lesson'),
+        RecorderPanel(prompt: '${lesson.title} · ${_steps[4]}'),
       ] else
         FilledButton.icon(
           onPressed: busy ? null : () => _move(step + 1),
@@ -303,24 +304,58 @@ class _LessonState extends State<_LessonPage> with StudyClock {
           Expanded(flex: 2, child: _StepTrack(step + 1, _steps.length)),
         ],
       ),
+      if (step == 1) ...[
+        Text(
+          hasClip(lesson.model)
+              ? 'Tap a word or phrase to hear it on its own.'
+              : 'Select a word or phrase to practice it on its own.',
+        ),
+        if (MediaQuery.sizeOf(context).width -
+                    MediaQuery.paddingOf(context).horizontal >=
+                720 &&
+            MediaQuery.sizeOf(context).height < 480 &&
+            MediaQuery.textScalerOf(context).scale(16) <= 21)
+          ExcludeSemantics(
+            child: Text(
+              lesson.model.replaceAll(' / ', ' '),
+              style: Theme.of(
+                context,
+              ).textTheme.headlineSmall?.copyWith(height: 1.12),
+            ),
+          ),
+      ],
     ],
   );
 
   List<Widget> _body() => switch (step) {
     0 => [
-      const _SpeakerLabel('They say', Art.chat),
-      ModelReply(lesson.opening),
-      const _SpeakerLabel('You could say', Art.listener, reply: true),
-      ModelReply(lesson.model),
-      Note(Text(lesson.cue), color: butter),
+      _DialogueLine(lesson.opening),
+      _DialogueLine(lesson.model, reply: true),
+      if (hasClip(lesson.opening) &&
+          hasClip(lesson.model.replaceAll(' / ', ' ')))
+        OutlinedButton.icon(
+          icon: const Icon(Icons.replay_rounded),
+          label: const Text('Replay exchange'),
+          onPressed: () async {
+            final completed = await playClip(context, lesson.opening);
+            if (completed &&
+                mounted &&
+                step == 0 &&
+                ModalRoute.isCurrentOf(context) == true) {
+              await playClip(context, lesson.model.replaceAll(' / ', ' '));
+            }
+          },
+        ),
+      _ListeningCue(lesson.cue),
     ],
     1 || 2 => [
-      if (step == 1)
-        const Text('Tap a word or phrase to hear it on its own.')
-      else
-        const VocoArt(Art.listener, height: 152),
-      ModelReply(lesson.model, emphasis: lesson.emphasis),
-      Note(Text(lesson.cue), color: butter),
+      if (step == 2) const PracticeArt(PracticeScene.speak),
+      ModelReply(
+        lesson.model,
+        emphasis: lesson.emphasis,
+        phraseSize: _phraseSize(context, step == 1 ? 31 : 25),
+      ),
+      _ListeningCue(lesson.cue),
     ],
     3 => [
       if (lesson.changes.isNotEmpty) ...[
@@ -337,23 +372,9 @@ class _LessonState extends State<_LessonPage> with StudyClock {
       ),
     ],
     4 => [
-      Note(
-        ArtPair(
-          Art.chat,
-          height: 98,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                lesson.transfer,
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-              if (hasClip(lesson.transfer)) ListenButton(text: lesson.transfer),
-            ],
-          ),
-        ),
-        color: butter,
-      ),
+      const PracticeArt(PracticeScene.respond),
+      Text(lesson.transfer, style: Theme.of(context).textTheme.headlineSmall),
+      if (hasClip(lesson.transfer)) ListenButton(text: lesson.transfer),
       OutlinedButton.icon(
         onPressed: () => setState(() => reveal = !reveal),
         icon: const Icon(Icons.lightbulb_outline_rounded),
@@ -362,16 +383,8 @@ class _LessonState extends State<_LessonPage> with StudyClock {
       if (reveal) Text(reflections[stage]),
     ],
     _ => [
-      Note(
-        ArtPair(
-          Art.notes,
-          height: 112,
-          child: Text(
-            reflections[stage],
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-        ),
-      ),
+      const PracticeArt(PracticeScene.review),
+      Text(reflections[stage], style: Theme.of(context).textTheme.titleLarge),
       ..._sample(lesson.response),
     ],
   };
@@ -385,20 +398,99 @@ class _LessonState extends State<_LessonPage> with StudyClock {
   ];
 }
 
-class _SpeakerLabel extends StatelessWidget {
-  const _SpeakerLabel(this.text, this.art, {this.reply = false});
-  final String text;
-  final Art art;
+/// Keep the whole exchange visible until a learner requests word practice.
+class _DialogueLine extends StatelessWidget {
+  const _DialogueLine(this.line, {this.reply = false});
+  final String line;
   final bool reply;
 
   @override
-  Widget build(BuildContext context) => Row(
-    textDirection: reply ? TextDirection.rtl : TextDirection.ltr,
-    children: [
-      if (VocoArt.fits(context))
-        SizedBox(width: 72, child: VocoArt(art, height: 72)),
-      Flexible(child: Tag(text, color: reply ? mint : butter)),
-    ],
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final sentence = line.replaceAll(' / ', ' ');
+    final expanded = VocoStore.of(context).get('wordLists') == 'yes';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          textDirection: reply ? TextDirection.rtl : TextDirection.ltr,
+          children: [
+            if (VocoArt.fits(context) &&
+                MediaQuery.sizeOf(context).width >= 360)
+              SizedBox(
+                width: 98,
+                child: VocoArt(reply ? Art.partner : Art.greeter, height: 98),
+              ),
+            Expanded(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: paperColor(context, reply ? mint : butter),
+                  borderRadius: BorderRadiusDirectional.only(
+                    topStart: const Radius.circular(22),
+                    topEnd: const Radius.circular(22),
+                    bottomStart: Radius.circular(reply ? 22 : 4),
+                    bottomEnd: Radius.circular(reply ? 4 : 22),
+                  ),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 4, 14, 14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              reply ? 'You could say' : 'They say',
+                              style: theme.textTheme.labelLarge,
+                            ),
+                          ),
+                          if (hasClip(sentence)) ListenButton(text: sentence),
+                        ],
+                      ),
+                      Text(
+                        sentence,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontSize: 22,
+                          height: 1.18,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+        ExpansionTile(
+          initiallyExpanded: expanded,
+          title: const Text('Practice this line'),
+          leading: const Icon(Icons.record_voice_over_outlined),
+          minTileHeight: 48,
+          shape: const Border(),
+          collapsedShape: const Border(),
+          children: [ModelReply(line)],
+        ),
+      ],
+    );
+  }
+}
+
+class _ListeningCue extends StatelessWidget {
+  const _ListeningCue(this.cue);
+  final String cue;
+
+  @override
+  Widget build(BuildContext context) => Note(
+    Row(
+      children: [
+        const Icon(Icons.headphones_rounded),
+        const SizedBox(width: 12),
+        Expanded(child: Text(cue)),
+      ],
+    ),
+    color: butter,
   );
 }
 

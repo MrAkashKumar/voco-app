@@ -1,3 +1,5 @@
+import 'bloom.dart';
+import 'seedling.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'summary.dart';
@@ -77,7 +79,13 @@ class RangePicker extends StatelessWidget {
 }
 
 class ActivityOverview extends StatelessWidget {
-  const ActivityOverview(this.data, this.days, {super.key});
+  const ActivityOverview(
+    this.data,
+    this.days, {
+    super.key,
+    this.embedded = false,
+  });
+  final bool embedded;
   final Summary data;
   final int days;
 
@@ -87,10 +95,29 @@ class ActivityOverview extends StatelessWidget {
     final prior = data.previous;
     final active = now.days > 0;
     final theme = Theme.of(context);
-    final short = MediaQuery.sizeOf(context).height < 480;
+    final short =
+        MediaQuery.sizeOf(context).height < 650 || needsStack(context);
+    final title = '${now.days} practice ${now.days == 1 ? "day" : "days"}';
+    if (embedded) {
+      // The adjoining history pane already names the date range.
+      return BloomCard(
+        compact: true,
+        color: panelColor(context),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 3,
+          children: [
+            Text(title, style: theme.textTheme.headlineSmall),
+            Text(
+              '${durationText(now.seconds)} · ${now.count} ${now.count == 1 ? "activity" : "activities"}',
+            ),
+          ],
+        ),
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 10,
+      spacing: 8,
       children: [
         Text(
           dateRange(context, data.start, data.end),
@@ -98,9 +125,9 @@ class ActivityOverview extends StatelessWidget {
             fontWeight: FontWeight.w800,
           ),
         ),
-        Panel([
-          if (!active) ...[
-            const VocoArt(Art.book, height: 154),
+        if (!active)
+          Panel([
+            const SavedPageArt(),
             Text(
               'No practice in the last $days days',
               style: theme.textTheme.headlineMedium?.copyWith(
@@ -110,41 +137,42 @@ class ActivityOverview extends StatelessWidget {
             ),
             const Marker(),
             const Text('Your earlier progress is still here.'),
-          ] else
-            ArtPair(
-              Art.sprout,
-              height: 136,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 6,
-                children: [
-                  Text(
-                    '${now.days} practice ${now.days == 1 ? "day" : "days"}',
-                    style: theme.textTheme.headlineMedium?.copyWith(
-                      height: 1.1,
-                      fontWeight: FontWeight.w900,
-                    ),
+          ])
+        else
+          BloomCard(
+            compact: short,
+            color: panelColor(context),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 6,
+              children: [
+                Text(
+                  title,
+                  style: theme.textTheme.headlineMedium?.copyWith(
+                    height: 1.05,
+                    fontSize: needsStack(context) ? 26 : 34,
+                    fontWeight: FontWeight.w900,
                   ),
-                  const Marker(),
-                  if (short)
-                    Text(
-                      '${durationText(now.seconds)} · ${now.count} ${now.count == 1 ? "activity" : "activities"}',
-                    )
-                  else if (prior != null)
-                    Text(_change(now.days - prior.days))
-                  else if (data.coverage == data.end)
-                    const Text('History started today.'),
-                ],
-              ),
+                ),
+                if (!short) const Marker(),
+                if (short)
+                  Text(
+                    '${durationText(now.seconds)} · ${now.count} ${now.count == 1 ? "activity" : "activities"}',
+                  ),
+                if (prior != null)
+                  Text(_change(now.days - prior.days))
+                else if (data.coverage == data.end)
+                  const Text('History started today.'),
+              ],
             ),
-        ]),
+          ),
         if (active && !short) _Totals(now, prior),
       ],
     );
   }
 
   String _change(int delta) {
-    final period = 'the previous $days days';
+    final period = 'the prior $days days';
     if (delta == 0) return 'Same number of days as $period';
     final count = delta.abs();
     return '$count ${delta > 0 ? "more" : "fewer"} ${count == 1 ? "day" : "days"} than $period';

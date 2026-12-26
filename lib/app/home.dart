@@ -19,40 +19,17 @@ class _Sheet extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 580),
         child: page == 'welcome' || page == 'preferences'
-            ? LayoutBuilder(
-                builder: (context, bounds) => SingleChildScrollView(
-                  key: ValueKey(page),
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(minHeight: bounds.maxHeight),
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: bounds.maxWidth < 360 ? 14 : 20,
-                        vertical: 16,
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          for (final child in children)
-                            Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 5),
-                              child: child,
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              )
+            ? _onboarding(context)
             : ListView(
                 key: ValueKey(page),
-                padding: EdgeInsets.all(
-                  MediaQuery.sizeOf(context).width < 360 ? 12 : 20,
+                padding: EdgeInsets.symmetric(
+                  horizontal: MediaQuery.sizeOf(context).width < 360 ? 12 : 16,
+                  vertical: 8,
                 ),
                 children: [
                   for (final child in children)
                     Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
+                      padding: const EdgeInsets.only(bottom: 10),
                       child: child,
                     ),
                 ],
@@ -60,6 +37,51 @@ class _Sheet extends StatelessWidget {
       ),
     ),
   );
+
+  Widget _onboarding(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    final compact = size.height < 680;
+    final pinAction =
+        page == 'welcome' &&
+        size.height >= 480 &&
+        MediaQuery.textScalerOf(context).scale(16) <= 20;
+    final content = pinAction ? children.take(children.length - 1) : children;
+    return Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: size.width < 360 ? 14 : 20,
+        vertical: compact ? 6 : 16,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, bounds) => SingleChildScrollView(
+                key: ValueKey(page),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: bounds.maxHeight),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final child in content)
+                        Padding(
+                          padding: EdgeInsets.symmetric(
+                            vertical: compact ? 2 : 5,
+                          ),
+                          child: child,
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          if (pinAction) ...[SizedBox(height: compact ? 6 : 16), children.last],
+        ],
+      ),
+    );
+  }
 }
 
 class _Brand extends StatelessWidget {
@@ -134,8 +156,8 @@ class _WelcomeState extends State<Welcome> {
             if (setup)
               BackButton(onPressed: () => setState(() => setup = false))
             else
-              const Expanded(child: _Brand()),
-            if (setup) const Spacer(),
+              const Flexible(child: _Brand()),
+            const Spacer(),
             TextButton(
               onPressed: () => _finish(skip: true),
               child: const Text('Skip'),
@@ -145,21 +167,44 @@ class _WelcomeState extends State<Welcome> {
         if (setup)
           ..._preferences()
         else ...[
-          if (VocoArt.fits(context))
-            ClipRRect(
-              borderRadius: BorderRadius.circular(24),
-              child: Image.asset(
-                'assets/welcome.jpg',
-                excludeFromSemantics: true,
-              ),
-            ),
-          _heading(
-            'Speak with confidence.',
-            MediaQuery.sizeOf(context).width < 360 ? 37 : 48,
+          LayoutBuilder(
+            builder: (context, bounds) {
+              final height = MediaQuery.sizeOf(context).height;
+              if (height >= 680) {
+                return ConversationArt(ratio: height > 780 ? 1.22 : 1.55);
+              }
+              // Leave room for the action, system bars and preview banner.
+              final imageHeight = (height - 438).clamp(96.0, 190.0);
+              return Center(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: imageHeight * 2.15),
+                  child: ConversationArt(
+                    ratio: (bounds.maxWidth / imageHeight).clamp(1.55, 2.15),
+                  ),
+                ),
+              );
+            },
           ),
-          const Text(
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _heading(
+                'Speak with confidence.',
+                MediaQuery.sizeOf(context).height < 680
+                    ? 36
+                    : MediaQuery.sizeOf(context).width < 360
+                    ? 38
+                    : 52,
+              ),
+              const Marker(),
+            ],
+          ),
+          Text(
             'Practice real conversations, one step at a time.',
-            style: TextStyle(fontSize: 21, height: 1.25),
+            style: TextStyle(
+              fontSize: MediaQuery.sizeOf(context).height < 680 ? 18 : 21,
+              height: 1.25,
+            ),
           ),
           const Row(
             children: [
@@ -225,20 +270,30 @@ class _WelcomeState extends State<Welcome> {
         ),
       ),
     _heading('Starting level', 21),
-    Wrap(
-      spacing: 6,
-      children: [
-        for (final (n, label) in [
-          (1, 'Beginner'),
-          (3, 'Intermediate'),
-          (5, 'Advanced'),
-        ])
-          ChoiceChip(
-            label: Text(label),
-            selected: level == n,
-            onSelected: (_) => setState(() => level = n),
+    LayoutBuilder(
+      builder: (context, box) {
+        final stacked =
+            box.maxWidth < 334 ||
+            MediaQuery.textScalerOf(context).scale(14) > 15;
+        return SegmentedButton<int>(
+          direction: stacked ? Axis.vertical : Axis.horizontal,
+          showSelectedIcon: false,
+          style: SegmentedButton.styleFrom(
+            minimumSize: const Size(48, 48),
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            selectedBackgroundColor: paperColor(context, mint),
+            selectedForegroundColor: Theme.of(context).colorScheme.onSurface,
           ),
-      ],
+          segments: const [
+            ButtonSegment(value: 1, label: Text('Beginner')),
+            ButtonSegment(value: 3, label: Text('Intermediate')),
+            ButtonSegment(value: 5, label: Text('Advanced')),
+          ],
+          selected: {level},
+          onSelectionChanged: (selection) =>
+              setState(() => level = selection.single),
+        );
+      },
     ),
     _heading('Daily practice', 21),
     LayoutBuilder(
@@ -303,11 +358,22 @@ class Today extends StatelessWidget {
   Widget build(BuildContext context) {
     final store = VocoStore.of(context);
     final active = store.get('workoutStep').isNotEmpty;
+    final newLearner =
+        store.history.isEmpty &&
+        store.get('courseDone').isEmpty &&
+        store.get('courseStep', '0') == '0' &&
+        !active;
     return _Sheet([
       const _Brand(),
-      _heading(
-        'Ready to practice?',
-        MediaQuery.sizeOf(context).width < 360 ? 28 : 35,
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _heading(
+            newLearner ? 'Start speaking' : 'Ready to practice?',
+            MediaQuery.sizeOf(context).width < 360 ? 28 : 37,
+          ),
+          if (newLearner) const Marker(),
+        ],
       ),
       _lesson(context, store),
       _heading('Daily workout', 23),
@@ -321,21 +387,23 @@ class Today extends StatelessWidget {
       else
         _workouts(context),
       StudyLink(
-        'Find a word or phrase',
-        () => openStudy(context, const DictionaryPage()),
-        icon: Icons.search,
-      ),
-      StudyLink(
-        "Practice grammar",
-        () => openStudy(context, const GrammarPage()),
-        icon: Icons.auto_stories_outlined,
+        'Communication skills',
+        () => openStudy(context, const CommunicationPage()),
+        caption: skillProgress(store),
+        icon: Icons.forum_rounded,
+        highlight: true,
       ),
       if (store.savedCount > 0)
         StudyLink(
           'Review saved words (${store.savedCount})',
-          () => openStudy(context, const DictionaryPage(saved: true)),
+          () => openStudy(context, const SavedWordsPage()),
           icon: Icons.bookmark_outline,
         ),
+      StudyLink(
+        'Practice grammar',
+        () => openStudy(context, const GrammarPage()),
+        icon: Icons.auto_stories_outlined,
+      ),
       StudyLink(
         'World listening',
         () => openStudy(context, const WorldPage()),
@@ -415,7 +483,10 @@ class Today extends StatelessWidget {
           if (first &&
               VocoArt.fits(context) &&
               MediaQuery.sizeOf(context).height > 740)
-            const VocoArt(Art.chat, height: 168),
+            const Padding(
+              padding: EdgeInsets.only(bottom: 12),
+              child: ConversationArt(ratio: 1.96),
+            ),
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
@@ -452,9 +523,8 @@ class Today extends StatelessWidget {
                           : lessons[index].title,
                       26,
                     ),
-
                     Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      padding: const EdgeInsets.symmetric(vertical: 13),
                       child: Row(
                         children: [
                           for (var i = 0; i < 12; i++)
@@ -484,8 +554,9 @@ class Today extends StatelessWidget {
                   MediaQuery.textScalerOf(context).scale(16) <= 19)
                 Image.asset(
                   "assets/listener.png",
-                  width: MediaQuery.sizeOf(context).width >= 400 ? 140 : 112,
-                  height: 156,
+                  width: MediaQuery.sizeOf(context).width >= 400 ? 144 : 110,
+                  height: 150,
+                  alignment: Alignment.bottomRight,
                   excludeFromSemantics: true,
                 ),
             ],

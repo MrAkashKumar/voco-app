@@ -42,7 +42,7 @@ This is a future directory plan only. Use a feature-first layout with a simple v
 | Planned location | Responsibility |
 |---|---|
 | lib/app | Startup, routing, dependency assembly, theme selection and resume behavior |
-| lib/features | Today, course, practice, growth and settings. Group Studio, Arena, World, Speak, Connect, Grammar Studio and Dictionary under Practice. Keep Dictionary entries accessible from other lessons |
+| lib/features | Today, course, practice, growth and settings. Group Studio, Arena, World, Speak, Connect, Grammar Studio and Speaking skills under Practice. Keep lesson words accessible from other lessons |
 | Within each feature | Presentation contains screens, small components and view models. Data contains only feature-specific repositories or mapping. Add domain rules when needed. Omit empty layers |
 | lib/learning | Shared selection, progression, assessment eligibility and completion rules with no UI or platform dependency |
 | lib/audio | One audio coordinator, pronunciation selection, playback and capture contracts. One owner for interruptions and permission changes |
@@ -62,19 +62,19 @@ This is a future directory plan only. Use a feature-first layout with a simple v
 - **Review example.** Adding a slower playback choice should update the shared control, audio capability and tests once. If five screens need independent timing changes, move the repeated decision back to its owner. A new lesson with existing interaction types should require only content and media review.
 - **Definition of done.** Cover the normal action, interrupted or missing state, accessible use and offline behavior. Confirm local data survives restart. Keep Phase 2 dependencies entirely outside the Phase 1 build.
 
-### Shared interactions for Grammar Studio and Dictionary
+### Shared interactions for Grammar Studio and Speaking skills
 
-Use [the workbook](GRAMMAR-PRACTICE.md) and [the offline dictionary](DICTIONARY.md) as the content sources. Adding a seventh example to a stage should change its content, audio and review material without requiring a new screen. Keep these responsibilities small and distinct.
+Use [the workbook](GRAMMAR-PRACTICE.md) and [lesson words](DICTIONARY.md) as the content sources. Adding a seventh example to a stage should change its content, audio and review material without requiring a new screen. Keep these responsibilities small and distinct.
 
 | Interaction | Reuse | Keep specific to the feature |
 |---|---|---|
-| Choose a stage | Course stage names, order, progress row and resume action | Grammar shows situations practiced. Dictionary shows available terms. Neither awards course completion |
+| Choose a stage | Course stage names, order, progress row and resume action | Grammar shows situations practiced. Speaking skills shows two challenges per level. Neither awards course completion |
 | Hear a model | Sentence player, word highlight, pronunciation controls and the single audio coordinator | The lesson chooses the word or phrase in context. The dictionary supplies the matching sense and recording |
 | Understand a word | One entry view for search results, bookmarks and the lesson Meaning sheet | A sheet returns to the selected word and paused position. A full entry returns to the same results and scroll position |
 | Practice an answer | Prompt, optional recording, Reveal example, retry and optional Again or Comfortable review | Grammar explains a closed choice from its answer key. Vocabulary asks for recall. Open speech receives no automatic grade |
 | Save or resume | Local history and checkpoint handling | Keep bookmarks separate from attempts. Preserve unfinished course work and temporary takes while viewing a tip within the same exercise |
 
-**Find words quickly.** Put a labeled “Search words or phrases” field at the top of Dictionary with a visible Clear action. Use one local lookup rule for search and filtered Saved results. Show exact matches before alternate forms, prefixes and spelling suggestions. A search for “confirming” should surface “confirm.” For “confim,” show “Did you mean confirm?” and leave the query editable. Offer Browse by stage when nothing matches. Keep the query in memory only and never send it to analytics. Entry links from lessons use the reviewed meaning directly, avoiding another search.
+**Find saved words.** In Growth, filter saved words by term, prefix or inflection. Keep the query in memory. A linked word in a model reply opens its lesson meaning directly.
 
 **Review the shared behavior once, then check each entry point.** Save “confirm” from a lesson, find it in Saved, unbookmark it and return to the same lesson step. Verify that no audio overlaps, no practice credit is granted for a lookup and no active recording is interrupted. During a reserved listening check, keep Meaning unavailable until review. In ordinary listening practice, label pre-answer lookup as help.
 
@@ -82,7 +82,7 @@ Use [the workbook](GRAMMAR-PRACTICE.md) and [the offline dictionary](DICTIONARY.
 
 Use [responsive phone rules](RESPONSIVE-DESIGN.md) on every screen and [Growth evidence rules](HISTORY-DASHBOARD.md) for all summaries. Reuse the same view model when the screen changes size. Select a stacked or paired layout from available space, never create device-specific copies of whole features.
 
-**Phase 1 additions.** Keep four tabs. Put Grammar Studio and Dictionary shortcuts under Practice with a sentence icon and book icon. Tapping a word plays it. A separate Meaning action opens a sheet with the definition, audio, example, Save and Practice. Restore focus on dismissal. Grammar uses one pattern cue and a speak-first prompt. Use the same large-text layout and microphone-free path as the lessons.
+**Phase 1 additions.** Keep four tabs. Put Grammar Studio and Speaking skills shortcuts under Practice with a sentence icon and conversation icon. Tapping a word plays it. A separate Meaning action opens a sheet with the definition, audio, example, Save and Practice. Restore focus on dismissal. Grammar uses one pattern cue and a speak-first prompt. Use the same large-text layout and microphone-free path as the lessons.
 
 **Make the sentence the focus.** Use a warm paper background, dark ink text, deep teal actions and a soft yellow marker under the currently spoken word. A restrained moving audio indicator shows when sound is playing. Reserve red for active recording and destructive actions, both with text labels. Provide a dark appearance with independently checked contrast. Use platform fonts or bundled type, never remote fonts.
 

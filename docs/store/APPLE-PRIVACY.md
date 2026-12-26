@@ -6,7 +6,7 @@
 |---|---|---|
 | Audio data | Local drafts and user-saved recordings | No transmission, transcription SDK, remote logging, or media in diagnostics |
 | Product interaction and other content | Progress, help flags, preferences, saved vocabulary and grammar answers on device | Confirm repositories have no external destination |
-| Search history | Temporary local dictionary queries | No remote suggestions, retained query log or analytics |
+| Search history | Temporary local bookmark searches | No remote suggestions, retained query log or analytics |
 | CSV summary | User chooses a destination outside the sandbox | Inspect destinations, payload and provider access. Verify whether publisher or partners obtain a copy |
 | Identifiers, diagnostics, advertising | No app-operated tracking or analytics planned | Inspect framework dependencies, crashes, identifiers, manifests and signed build traffic |
 | Support | External user-initiated contact | Review support flow, site logs, actual processors and optional-disclosure conditions separately |

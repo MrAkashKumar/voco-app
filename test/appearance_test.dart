@@ -42,7 +42,7 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.byIcon(Icons.home_outlined));
     await t.pumpAndSettle();
-    final context = t.element(find.text('Ready to practice?'));
+    final context = t.element(find.text('Start speaking'));
     expect(MediaQuery.disableAnimationsOf(context), isTrue);
     expect(Theme.of(context).colorScheme.outline, Colors.white);
     expect(store.get('wordLists'), 'yes');
@@ -52,9 +52,7 @@ void main() {
     addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
     await t.pumpAndSettle();
     expect(
-      MediaQuery.textScalerOf(
-        t.element(find.text('Ready to practice?')),
-      ).scale(20),
+      MediaQuery.textScalerOf(t.element(find.text('Start speaking'))).scale(20),
       32,
     );
   });

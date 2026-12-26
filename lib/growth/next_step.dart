@@ -23,7 +23,7 @@ Widget? reviewActivity(Attempt attempt) {
     }
     return null;
   }
-  if (attempt.area == 'Dictionary') {
+  if (attempt.area == 'Word review' || attempt.area == 'Dictionary') {
     final entry = dictionary.where((e) => e.id == item).firstOrNull;
     return entry == null ? null : WordReviewPage([entry]);
   }
@@ -156,7 +156,8 @@ Iterable<Suggestion> suggestions(VocoStore store, Summary data) sync* {
 }
 
 class NextStep extends StatefulWidget {
-  const NextStep({super.key, this.summary});
+  const NextStep({super.key, this.summary, this.compact = false});
+  final bool compact;
   final Summary? summary;
   @override
   State<NextStep> createState() => _NextStepState();
@@ -184,15 +185,18 @@ class _NextStepState extends State<NextStep> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Heading('Your next step'),
-        const SizedBox(height: 10),
+        if (!widget.compact) ...[
+          const Heading('Your next step'),
+          const SizedBox(height: 8),
+        ],
         Choice(
           highlight: true,
           Icons.assignment_outlined,
           action.title,
-          detail: action.reason,
+          detail: widget.compact ? null : action.reason,
           onTap: () => openPage(context, action.page),
         ),
+        if (widget.compact) Text(action.reason),
         TextButton(
           onPressed: () =>
               setState(() => _index = (_index + 1) % _options.length),

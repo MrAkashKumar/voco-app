@@ -1,4 +1,5 @@
 import '../shared/art.dart';
+import 'clip_index.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -18,17 +19,17 @@ part 'playback.dart';
 const _device = MethodChannel('voco/device');
 const previewAudio = appFlavor == 'preview';
 const _folderName = previewAudio ? 'assets/preview' : 'assets/voice';
-Map<String, String> _clips = const {};
+ClipIndex _clips = ClipIndex(const {});
 
 // Human recordings require a separate editorial and reserved-speaker review.
 const verifiedWorldAudio = false;
-bool hasClip(String text) => _clips.containsKey(text.trim());
+bool hasClip(String text) => _clips[text] != null;
 
 Future<void> prepareAudio() async {
   await _device.invokeMethod<void>('prepare');
   await _clear(await _folder(false));
   final raw = await rootBundle.loadString('$_folderName/index.json');
-  _clips = Map<String, String>.from(jsonDecode(raw));
+  _clips = ClipIndex(Map<String, String>.from(jsonDecode(raw)));
   WidgetsBinding.instance.addObserver(_AudioLifecycle());
 }
 

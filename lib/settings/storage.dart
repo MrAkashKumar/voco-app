@@ -1,3 +1,4 @@
+import "settings_art.dart";
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -24,7 +25,7 @@ class _StoragePageState extends State<StoragePage> {
     return PopScope(
       canPop: !_busy,
       child: LocalPage('Storage & data', [
-        const VocoArt(Art.storage, height: 158),
+        const SettingsArt(SettingsScene.storage),
         Panel([SavedAudio(busy: _busy)]),
         const Text(
           'Deleting a recording keeps completed practice in your history.',
@@ -96,6 +97,21 @@ void _notice(BuildContext context, String message) => ScaffoldMessenger.of(
   context,
 ).showSnackBar(SnackBar(content: Text(message)));
 
+class _ReportField extends StatelessWidget {
+  const _ReportField(this.icon, this.label);
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    spacing: 12,
+    children: [
+      Icon(icon, color: Theme.of(context).colorScheme.primary),
+      Expanded(child: Text(label)),
+    ],
+  );
+}
+
 class _Export extends StatefulWidget {
   const _Export();
   @override
@@ -110,32 +126,27 @@ class _ExportState extends State<_Export> {
     final history = VocoStore.of(context).history;
     final latest = history.firstOrNull;
     return LocalPage('Export progress', [
-      const VocoArt(Art.notes, height: 142),
+      const SettingsArt(SettingsScene.export),
       Panel([
-        const Heading('CSV summary'),
+        Text('CSV summary', style: Theme.of(context).textTheme.titleLarge),
         Text(
           '${history.length} completed ${history.length == 1 ? 'attempt' : 'attempts'}',
         ),
+        if (latest != null)
+          Text('Latest row · ${dateKey(latest.date)} · ${latest.area}'),
       ]),
-      if (latest != null)
-        Choice(
-          Icons.event_available,
-          'Latest row · ${dateKey(latest.date)}',
-          detail:
-              '${latest.area} · ${latest.item ?? "No exercise ID"}'
-              '\n${latest.seconds} seconds · ${latest.assisted ? "With help" : "No help"}',
-        ),
-      const Choice(
-        Icons.schedule,
-        'Active seconds, first answers and help used',
+      const _ReportField(Icons.schedule, 'Dates, exercises and active time'),
+      const _ReportField(
+        Icons.check_circle_outline,
+        'First answers, help used and self-ratings',
       ),
-      const Choice(Icons.mood, 'Self-review and confidence'),
-      const Text(
-        'No audio, search text, file paths or private notes. This report cannot restore your progress.',
+      const _ReportField(
+        Icons.mic_off_outlined,
+        'No audio, searches, file paths or private notes',
       ),
       const Panel([
         Text(
-          'Choose a local folder. A cloud provider may sync your file. Resetting Voco cannot remove this copy.',
+          'Choose a local folder. Cloud folders may sync. Resetting Voco won’t delete this copy. CSV cannot restore progress.',
         ),
       ], gold: true),
       FilledButton(
@@ -192,17 +203,7 @@ class _RemovalConfirmation extends StatelessWidget {
           spacing: 14,
           children: [
             if (MediaQuery.sizeOf(context).height >= 540)
-              Center(
-                child: CircleAvatar(
-                  radius: 42,
-                  backgroundColor: colors.errorContainer,
-                  child: Icon(
-                    Icons.warning_amber_rounded,
-                    color: colors.onErrorContainer,
-                    size: 58,
-                  ),
-                ),
-              ),
+              const ActionArt(Icons.warning_amber_rounded, warning: true),
             Text(
               reset ? 'Reset all data?' : 'Delete all recordings?',
               style: theme.textTheme.headlineSmall?.copyWith(

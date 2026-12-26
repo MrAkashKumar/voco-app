@@ -51,10 +51,10 @@ Each plan defines a theme, a listening situation, a response objective and compa
 |---|---|---|
 | Today | 7 themed plans | Both recipes resolve entirely to shipped activities. Each has a compatible listening and response pair. |
 | Communication course | 12 lessons | Six ordered stages, two distinct situations each. See section 6 for completion rules and pronunciation coverage. |
-| Studio | 12 distinct drills | Include comfortable voice preparation, articulation, phrasing, pauses, pacing, emphasis, modulation and expression. Each has a spoken demonstration and a text alternative. |
-| Arena | 35 distinct phrases | Five per level. Each includes a clear spoken model, chunked text and a practice cue. Speed variants do not count as new phrases. |
+| Studio | 30 distinct drills | Include comfortable voice preparation, articulation, phrasing, pauses, pacing, emphasis, modulation and expression. Each has a spoken demonstration and a text alternative. |
+| Arena | 50 distinct phrases | Five per level. Each includes a clear spoken model, chunked text and a practice cue. Speed variants do not count as new phrases. |
 | [Grammar](GRAMMAR-PRACTICE.md) | 36 speaking prompts | Attach three prompts to each lesson situation. Include a closed check and an unscripted task per stage. |
-| [Dictionary](DICTIONARY.md) | 36 starter entries | Teach six terms per stage with reviewed meanings, spoken examples and personal practice. |
+| [Lesson words](DICTIONARY.md) | 36 starter entries | Teach six terms per stage with reviewed meanings, spoken examples and personal practice. |
 | World | 24 distinct voice clips | Per region, four training clips from at least two voices plus two assessment clips from two additional voices. Each clip has two questions. |
 | Speak | 14 prompts | Two per theme across personal, community and workplace contexts. Mix short explanations, storytelling and respectful disagreement. Include a suggested preparation time, response goal, example reply and reflection cue. |
 | Connect | 8 scenarios | Cover all seven themes and at least one alternate outcome. Include a speaker's concern, a follow-up choice, explanation, open response, example and self-check. At least two contrast different deliveries of the same sentence. |
@@ -64,6 +64,8 @@ Provide one stable identifier per item, revision, primary skill, theme, difficul
 For each recording verify consent or a license covering offline redistribution on both mobile platforms, edits, territories and the intended distribution period. Refuse release of a bundle with unresolved rights, a missing file, an ambiguous correct answer, an orphaned plan or a test voice in training. Rights that require a network check are unsuitable. Publish corrections through a future store update. Preserve stable identities for cosmetic changes. Assign a new comparison group if wording, task or difficulty changes materially.
 
 ### Studio and Arena
+
+The ten Mouth movements activities pair a front view of the lips with a schematic side view of the tongue. Use P and M to compare a puff with a hum, F and V to notice voicing, and W to practice rounding. Compare the first sounds in “thought” and “that”. Try the ridge placement for L and T, then leave a small gap for SH. Each activity offers three words and a new conversation prompt. Move through the steps manually and repeat any transition. Differences in accent are expected.
 
 Studio isolates one cue per take. A learner can listen, read, speak, optionally record, compare and mark the exercise complete. For expression, use the same words twice with a different conversational intention. Ask “Which word did you want the listener to notice?” The learner supplies the judgment.
 
@@ -76,6 +78,9 @@ Studio isolates one cue per take. A learner can listen, read, speak, optionally 
 | 5 | Alternate R and L | “Laura rolls little red ribbons.” |
 | 6 | Recall changing sounds after hiding the text | “Three fresh loaves fell from the shelf.” |
 | 7 | Combine two rehearsed phrases with a change of emphasis | Read a paired prompt, pause between ideas and repeat with a different key word. |
+| 8 | Switch between S, SH and CH | Six shy chefs chose shiny silver spoons. |
+| 9 | Preserve consonant clusters | The guests checked their lists and packed their last gifts. |
+| 10 | Join three groups from memory | Freshly pressed shirts slipped from six shelves onto freshly swept steps. |
 
 These illustrate difficulty, not a complete set of production assets. Offer slow rehearsal, repetition and optional recall. A learner can move to any level or stop a timed challenge. Only self-reported comfort influences the next level recommendation.
 
@@ -106,7 +111,7 @@ Accept both choices before revealing either answer. The first submission is fixe
 2. **Select a theme.** Prefer a theme with an unheard training clip, then the least recently practiced eligible theme. Use the selected goal to break ties, then the numbered order. Find a matching Speak or Connect item for the actual clip. Rotate response types when both fit. Changing the clip to another topic also changes an unfinished response, with a preview of the change. Never remove a completed response.
 3. **Choose a voice.** Within eligible training clips favor an unplayed clip, then a less frequently practiced region, then a different speaker from the last one, then the least recently heard clip. Use editorial order for remaining ties. Learners can explicitly choose a region in Practice. After all 16 training clips have been heard, rotate familiar material with a visible “Previously heard” label. Never take a clip from an assessment to fill a training gap.
 4. **Choose one opportunity to revisit.** Offer a speaking item whose latest explicit review was Again on a previous practice day. Choose the oldest unresolved request first. Show its title and reason. Rerate Comfortable to clear that request. Without a compatible item, use the most recent selected focus such as pauses, clarity, emphasis or follow-up questions. Use a compatible drill from the catalog and favor the least recently completed item. With neither signal use the plan defaults. A focused repeat cannot displace the paired listening and response scenario. Offer it as standalone practice when it cannot fit.
-5. **Suggest an Arena level.** At the recommended level, find two distinct phrases with latest explicit ratings of Comfortable recorded on different local dates. Recommend the next level on the next workout and explain which phrases informed the suggestion. Never advance multiple levels from a single session. At level 7 suggest another phrase, recall or a return to an earlier level. An Again rating prioritizes a revisit without forcing a demotion. No rating leaves the level unchanged. Any level remains selectable.
+5. **Suggest an Arena level.** At the recommended level, find two distinct phrases with latest explicit ratings of Comfortable recorded on different local dates. Recommend the next level on the next workout and explain which phrases informed the suggestion. Never advance multiple levels from a single session. At level 10 suggest another phrase, recall or a return to an earlier level. An Again rating prioritizes a revisit without forcing a demotion. No rating leaves the level unchanged. Any level remains selectable.
 6. **Offer the reason.** Examples include “You chose to practice pauses,” “You asked to try this phrase again” or “You haven't heard this speaker yet.” An optional confidence rating of 1–5 is self-reported context. It never limits access or lowers the recommendation.
 
 Use the original local completion date for each attempt and the recorded completion order for recency. Missed days do not reset progress. Revisiting the same calendar date after travel counts once. No rewards or locks depend on clock accuracy. A reset starts fresh. Deleting audio alone has no effect on selection. If a store update retires a recommended item, offer another of the same skill and level. Keep the prior result labeled with its original revision.

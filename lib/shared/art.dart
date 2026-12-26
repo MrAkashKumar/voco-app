@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Row-major positions in the shared four-by-four transparent illustration atlas.
+/// Objects use a 4 × 4 sheet. Character portraits use a second 3 × 3 sheet.
 enum Art {
   chat,
   listener,
@@ -18,6 +18,15 @@ enum Art {
   shield,
   storage,
   moon,
+  greeter,
+  partner,
+  speaker,
+  shadowing,
+  message,
+  cheering,
+  respondent,
+  coach,
+  reading,
 }
 
 /// Each tile uses the same Flutter image-cache key. No per-screen decoding or
@@ -44,31 +53,56 @@ class VocoArt extends StatelessWidget {
         child: Center(
           child: SizedBox.square(
             dimension: side,
-            child: FittedBox(
-              child: SizedBox.square(
-                dimension: side,
-                child: ClipRect(
-                  child: Stack(
-                    children: [
-                      Positioned(
-                        left: -side * (scene.index % 4),
-                        top: -side * (scene.index ~/ 4),
-                        width: side * 4,
-                        height: side * 4,
-                        child: Image.asset(
-                          'assets/scenes.png',
-                          excludeFromSemantics: true,
-                          fit: BoxFit.fill,
-                          filterQuality: FilterQuality.medium,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
+            child: FittedBox(child: _tile()),
           ),
         ),
+      ),
+    );
+  }
+
+  // Source coordinates use the transparent gaps between portraits. Individual
+  // cells are clipped before scaling so nearby shoulders stay out of frame.
+  static const _portraits = [
+    Rect.fromLTWH(0, 0, 418, 414),
+    Rect.fromLTWH(418, 0, 418, 414),
+    Rect.fromLTWH(836, 0, 418, 414),
+    Rect.fromLTWH(0, 418, 385, 402),
+    Rect.fromLTWH(387, 418, 418, 402),
+    Rect.fromLTWH(836, 418, 418, 402),
+    Rect.fromLTWH(0, 827, 382, 427),
+    Rect.fromLTWH(382, 827, 418, 427),
+    Rect.fromLTWH(836, 827, 418, 427),
+  ];
+
+  Widget _tile() {
+    final index = scene.index - Art.greeter.index;
+    final cell = index < 0
+        ? Rect.fromLTWH(
+            (scene.index % 4) * 100.0,
+            (scene.index ~/ 4) * 100.0,
+            100,
+            100,
+          )
+        : _portraits[index];
+    final sheet = index < 0 ? 400.0 : 1254.0;
+    return SizedBox.fromSize(
+      size: cell.size,
+      child: Stack(
+        clipBehavior: Clip.hardEdge,
+        children: [
+          Positioned(
+            left: -cell.left,
+            top: -cell.top,
+            width: sheet,
+            height: sheet,
+            child: Image.asset(
+              index < 0 ? 'assets/scenes.png' : 'assets/portraits.png',
+              excludeFromSemantics: true,
+              fit: BoxFit.fill,
+              filterQuality: FilterQuality.medium,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -285,6 +319,30 @@ class ActionArt extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The same conversation fills a welcome page or a shorter prompt banner.
+/// Keep faces centered when the available height changes.
+class ConversationArt extends StatelessWidget {
+  const ConversationArt({this.ratio = 1.5, super.key});
+  final double ratio;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!VocoArt.fits(context)) return const SizedBox.shrink();
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(22),
+      child: AspectRatio(
+        aspectRatio: ratio,
+        child: Image.asset(
+          'assets/welcome.jpg',
+          fit: BoxFit.cover,
+          alignment: const Alignment(0, -.24),
+          excludeFromSemantics: true,
         ),
       ),
     );

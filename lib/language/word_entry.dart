@@ -1,4 +1,4 @@
-part of 'dictionary.dart';
+part of 'lesson_words.dart';
 
 Set<String> _savedTerms(VocoStore store) =>
     _decodeSaved(store.get('savedWords'));
@@ -43,7 +43,7 @@ class _BookmarkState extends State<_Bookmark> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const VocoArt(Art.book, height: 104),
+                const ActionArt(Icons.bookmark_remove_outlined),
                 Text(
                   'Remove “${widget.word.term}”?',
                   textAlign: TextAlign.center,
@@ -206,12 +206,51 @@ class WordPage extends StatelessWidget {
   final WordEntry word;
   final bool inLesson;
 
+  Widget _practiceActions(BuildContext context) {
+    final practice = FilledButton.icon(
+      onPressed: () => openStudy(context, WordReviewPage([word])),
+      iconAlignment: IconAlignment.end,
+      icon: inLesson ? null : const Icon(Icons.arrow_forward_rounded),
+      label: Text(
+        word.term.contains(' ') ? 'Practice this phrase' : 'Practice this word',
+      ),
+    );
+    if (!inLesson) return practice;
+    final back = OutlinedButton(
+      onPressed: () => Navigator.pop(context),
+      child: const Text('Back to lesson'),
+    );
+    return LayoutBuilder(
+      builder: (context, box) {
+        if (box.maxWidth < 350 ||
+            MediaQuery.textScalerOf(context).scale(16) > 18) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [practice, const SizedBox(height: 8), back],
+          );
+        }
+        return Row(
+          children: [
+            Expanded(child: practice),
+            const SizedBox(width: 8),
+            Expanded(child: back),
+          ],
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) => StudyPage(
-    'Dictionary',
+    'Lesson words',
     word.term,
     [
-      ModelReply(word.example, allowMeanings: false, emphasis: word.term),
+      ModelReply(
+        word.example,
+        allowMeanings: false,
+        emphasis: word.term,
+        phraseSize: 22,
+      ),
       if (!inLesson)
         Note(
           Row(
@@ -229,19 +268,7 @@ class WordPage extends StatelessWidget {
           () => openStudy(context, GrammarPage(stage: word.stage)),
           icon: Icons.format_list_bulleted_rounded,
         ),
-      FilledButton(
-        onPressed: () => openStudy(context, WordReviewPage([word])),
-        child: Text(
-          word.term.contains(' ')
-              ? 'Practice this phrase'
-              : 'Practice this word',
-        ),
-      ),
-      if (inLesson)
-        OutlinedButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Back to lesson'),
-        ),
+      _practiceActions(context),
       if (inLesson) Note(Text(word.usage), color: butter),
       if (word.forms.isNotEmpty)
         ExpansionTile(
@@ -260,14 +287,14 @@ class WordPage extends StatelessWidget {
     ],
     intro: [
       ArtPair(
-        word.term.contains(' ') ? Art.chat : Art.notes,
-        height: inLesson ? 68 : 108,
+        word.term.contains(' ') ? Art.reading : Art.respondent,
+        height: inLesson ? 56 : 92,
         child: Wrap(
-          spacing: 12,
+          spacing: 8,
+          runSpacing: 6,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Tag(word.type, color: mint),
-            Text('Stage ${word.stage}'),
             _Bookmark(word, labelled: true),
           ],
         ),

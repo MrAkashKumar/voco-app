@@ -70,6 +70,28 @@ void main() {
     await waitFor(() => store.get('onboarded') == 'yes');
     expect(store.get('minutes'), '5');
     await tap('Start lesson');
+    final opening = lessons.first.opening;
+    final answer = lessons.first.model.replaceAll(' / ', ' ');
+    if (hasClip(opening) && hasClip(answer)) {
+      final sequence = <String>[];
+      void trackLine() {
+        final line = activeClip.value;
+        if (line != null) sequence.add(line.text);
+      }
+
+      activeClip.addListener(trackLine);
+      try {
+        await tap('Replay exchange');
+        await waitFor(() => sequence.length >= 2 && activeClip.value == null);
+        expect(sequence, [opening, answer]);
+      } finally {
+        activeClip.removeListener(trackLine);
+      }
+    } else {
+      expect(previewAudio, isFalse);
+      expect(find.text('Replay exchange'), findsNothing);
+    }
+    expect(store.history, isEmpty);
     for (final button in [
       'Next',
       'Next',
@@ -81,12 +103,10 @@ void main() {
       await tap(button);
     }
     await waitFor(() => store.history.isNotEmpty);
-    await tap('Find a word or phrase');
-    await t.enterText(find.byType(TextField), 'confirming');
-    await t.pumpAndSettle();
-    FocusManager.instance.primaryFocus?.unfocus();
-    await t.pumpAndSettle();
+    await tap('Communication skills');
+    await tap('Ask for specifics');
     await tap('confirm');
+    await tap('Meaning');
     await tap('Save');
     await waitFor(() => store.savedCount == 1);
     if (previewAudio) {
@@ -97,7 +117,11 @@ void main() {
         isTrue,
       );
     }
-    await back();
+    await tap('Back to lesson');
+    await tap('Try it aloud');
+    await tap('Check my reply');
+    await tap('Comfortable');
+    await waitFor(() => store.get('skill-5') == 'Comfortable');
     await back();
     await tap('World listening');
     await tap('Delivery');
@@ -106,6 +130,7 @@ void main() {
       await waitFor(() => find.text('Labels').evaluate().isNotEmpty);
     }
     await tap('Labels');
+    await tap('Next question');
     await tap('Three today');
     await tap('Check both answers');
     await waitFor(() => store.history.first.area == 'World');
@@ -160,6 +185,7 @@ void main() {
     await store.close();
     final reopened = await VocoStore.open(directory: temp.path);
     expect(reopened.savedCount, 1);
+    expect(reopened.get('skill-5'), 'Comfortable');
     expect(reopened.history.length, store.history.length);
     await reopened.close();
   });

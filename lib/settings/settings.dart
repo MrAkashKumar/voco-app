@@ -1,3 +1,4 @@
+import "settings_art.dart";
 import 'package:material_ui/material_ui.dart';
 
 import '../audio.dart' show ListenButton, hasClip, previewAudio;
@@ -131,10 +132,7 @@ class _Appearance extends StatelessWidget {
     const phrase = 'Mornings are quieter.';
     final mode = store.get('appearance', 'system');
     return LocalPage('Appearance', [
-      VocoArt(
-        Art.moon,
-        height: MediaQuery.sizeOf(context).height < 680 ? 112 : 152,
-      ),
+      const SettingsArt(SettingsScene.appearance),
       for (final option in _modes.entries)
         Choice(
           switch (option.key) {
@@ -174,7 +172,13 @@ class _About extends StatelessWidget {
   Widget build(BuildContext context) => LocalPage('About Voco', [
     const VocoArt(Art.chat, height: 184),
     const Text('Version 1.0.0'),
-    const Heading('English practice, wherever you are.'),
+    Text(
+      'English practice, wherever you are.',
+      style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+        fontWeight: FontWeight.w900,
+        height: 1.05,
+      ),
+    ),
     const Marker(),
     Choice(
       Icons.headphones,
@@ -211,7 +215,16 @@ class _About extends StatelessWidget {
       'Privacy',
       onTap: () => openPage(context, const _Privacy()),
     ),
-    const Panel([Center(child: Text('Works offline'))]),
+    const Panel([
+      Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        spacing: 8,
+        children: [
+          Icon(Icons.verified_user_outlined),
+          Flexible(child: Text('Works offline')),
+        ],
+      ),
+    ]),
   ]);
 }
 
@@ -255,11 +268,14 @@ class _Accessibility extends StatelessWidget {
         ],
       ),
 
-      const Panel([
+      Panel([
         ArtPair(
           Art.listener,
-          height: 96,
-          child: Heading('Tap a word to listen.'),
+          height: 112,
+          child: Text(
+            'Tap a word to listen.',
+            style: Theme.of(context).textTheme.headlineSmall,
+          ),
         ),
       ]),
       SwitchListTile.adaptive(
@@ -358,7 +374,14 @@ class _Help extends StatelessWidget {
   const _Help();
   @override
   Widget build(BuildContext context) => LocalPage('Offline help', [
-    const VocoArt(Art.listener, height: 130),
+    if (VocoArt.fits(context))
+      Image.asset(
+        'assets/listener.png',
+        height: 158,
+        fit: BoxFit.contain,
+        alignment: Alignment.bottomRight,
+        excludeFromSemantics: true,
+      ),
     const _Question(
       'How do I hear a word?',
       'Tap a word in a model reply. Choose slow playback to hear it at 0.75× speed when a recording is available.',
@@ -366,7 +389,7 @@ class _Help extends StatelessWidget {
     ),
     const _Question(
       'Where should I begin?',
-      'Use Today for a daily workout. Open Practice for lessons, speaking prompts, grammar and words. Return to Growth for your next step.',
+      'Use Today for a daily workout. Open Practice for lessons, speaking prompts, grammar and communication skills. Return to Growth for your next step.',
     ),
     const _Question(
       'What if I can’t hear a model?',
@@ -389,8 +412,8 @@ class _Help extends StatelessWidget {
       'Listening again, slowing playback or reading a transcript marks a listening attempt as assisted. Preview voices always count as assisted practice.',
     ),
     const _Question(
-      'Missing a word?',
-      'Try the base form, like “confirm”. The starter dictionary contains a selection of teaching words and phrases.',
+      'How do I save a word?',
+      'Tap a word in an example. For supported words, choose Meaning and then Save. Open Saved words in Growth to practice them.',
     ),
     const _Question(
       'How do I export progress?',
@@ -413,8 +436,14 @@ class _Privacy extends StatelessWidget {
   const _Privacy();
   @override
   Widget build(BuildContext context) => LocalPage('Privacy', [
-    const VocoArt(Art.shield, height: 166),
-    const Heading('Your practice is private.'),
+    const SettingsArt(SettingsScene.privacy),
+    Text(
+      'Your practice is private.',
+      style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+        fontWeight: FontWeight.w900,
+        height: 1.05,
+      ),
+    ),
     const Marker(),
     ...const [
       Choice(
@@ -441,7 +470,7 @@ class _Privacy extends StatelessWidget {
       Heading('Learning on your device'),
       Text(
         'We keep your goals and preferences, unfinished activities, results, dates, timings and optional self-ratings to resume practice and suggest reviews. '
-        'Dictionary searches stay temporary. Saved words stay until removed or reset.',
+        'Saved words stay until removed or reset.',
       ),
       Text(
         'Voco does not send your practice to the publisher or an AI provider. '
@@ -464,7 +493,7 @@ class _Privacy extends StatelessWidget {
       Heading('Copies outside Voco'),
       Text(
         'If you export a report, your chosen file provider may sync it. Use a local folder to stay offline. '
-        'Your CSV excludes recordings, dictionary queries and file paths. Reset cannot remove exported copies. '
+        'Your CSV excludes recordings and file paths. Reset cannot remove exported copies. '
         'Stores, keyboards and other phone services use their own privacy settings.',
       ),
     ],

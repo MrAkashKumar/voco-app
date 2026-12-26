@@ -4,11 +4,11 @@
 
 ### How do I use Voco without Wi-Fi?
 
-Finish installing from your store. Open Today and select a lesson or workout. Speech examples, grammar exercises and the learning dictionary come with the app. Store updates and external websites require connectivity.
+Finish installing from your store. Open Today and select a lesson or workout. Speech examples, grammar exercises and speaking challenges come with the app. Store updates and external websites require connectivity.
 
 ### How can I hear a word or understand its meaning?
 
-Tap a model word once to listen. Choose Slow for a slower example. Select Meaning on the player to open the dictionary entry when available. You can also open Practice → Dictionary. It covers the included course vocabulary.
+Tap a model word once to listen. Choose Slow for a slower example. Select Meaning on the player to open a definition when available. Tap Save to keep it in Growth → Saved words.
 
 ### Can I practice without a microphone?
 

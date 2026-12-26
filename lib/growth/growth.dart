@@ -11,7 +11,7 @@ import 'history.dart';
 import 'next_step.dart';
 import '../data/store.dart';
 import 'summary.dart';
-import '../shared/art.dart';
+import 'seedling.dart';
 import '../shared/widgets.dart';
 
 export 'next_step.dart' show NextStep;
@@ -88,23 +88,33 @@ class _GrowthPageState extends State<GrowthPage> with WidgetsBindingObserver {
         ..._activity(split)
       else if (!pending)
         ..._firstStep(),
-      if (pending || store.history.isNotEmpty) NextStep(summary: _data),
-      ..._skills(),
+      if (pending || store.history.isNotEmpty)
+        NextStep(
+          summary: _data,
+          compact: split || size.height < 650 || needsStack(context),
+        ),
+      if (_data.hasTraining ||
+          _data.checks.entries.isNotEmpty ||
+          _data.grammar.isNotEmpty)
+        ..._skills(),
       ..._library(store),
     ], tab: true);
     if (!split) return dashboard;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Expanded(child: dashboard),
-        const VerticalDivider(width: 1),
-        Expanded(child: HistoryPage(_data, embedded: true)),
-      ],
+    // Apply the notch insets once to the whole landscape, not to each pane.
+    return SafeArea(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(child: dashboard),
+          const VerticalDivider(width: 1),
+          Expanded(child: HistoryPage(_data, embedded: true)),
+        ],
+      ),
     );
   }
 
   List<Widget> _firstStep() => [
-    const VocoArt(Art.sprout, height: 194),
+    const Seedling(),
     Text(
       'Your first step',
       textAlign: TextAlign.center,
@@ -130,7 +140,7 @@ class _GrowthPageState extends State<GrowthPage> with WidgetsBindingObserver {
 
   List<Widget> _activity(bool split) => [
     RangePicker(_days, _select),
-    ActivityOverview(_data, _days),
+    ActivityOverview(_data, _days, embedded: split),
     if (_data.current.count == 0)
       OutlinedButton(
         onPressed: () => _select(0),
@@ -173,7 +183,7 @@ class _GrowthPageState extends State<GrowthPage> with WidgetsBindingObserver {
       Choice(
         Icons.bookmarks_outlined,
         'Saved words · ${store.savedCount}',
-        onTap: () => openPage(context, const DictionaryPage(saved: true)),
+        onTap: () => openPage(context, const SavedWordsPage()),
       ),
       Choice(
         Icons.mood,

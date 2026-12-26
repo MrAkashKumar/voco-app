@@ -57,7 +57,12 @@ class _DrillState extends State<_DrillPage> with StudyClock {
       switch (area) {
         _Area.arena => 'Tongue twisters',
         _Area.speak => 'Quick response',
-        _Area.connect => revealed ? 'Ways to respond' : 'A thoughtful reply',
+        _Area.connect =>
+          revealed
+              ? 'Ways to respond'
+              : i == 2
+              ? 'A change of plans'
+              : 'A thoughtful reply',
         _ => title,
       },
       [
@@ -65,13 +70,13 @@ class _DrillState extends State<_DrillPage> with StudyClock {
         RecorderPanel(prompt: title),
         if (free) ..._example(),
         if (area == _Area.connect) _checklist(),
+        _Review(_finish, 'Mark practice done'),
         if (widget.changes.isEmpty && free)
           TextButton.icon(
             icon: const Icon(Icons.shuffle),
             label: Text(area == _Area.speak ? 'New prompt' : 'New scenario'),
             onPressed: _another,
           ),
-        _Review(_finish, 'Mark practice done'),
       ],
     );
   }
@@ -97,8 +102,11 @@ class _DrillState extends State<_DrillPage> with StudyClock {
           ],
         ),
       if (!twister) ...[
-        const VocoArt(Art.listener, height: 152),
-        Text(studio[i].$3, style: Theme.of(context).textTheme.titleMedium),
+        if (i >= voiceDrills.length)
+          _MouthGuide(soundLessons[i - voiceDrills.length]),
+        if (i < 12) const PracticeArt(PracticeScene.listen),
+        if (i < voiceDrills.length)
+          Text(studio[i].$3, style: Theme.of(context).textTheme.titleMedium),
       ] else
         Align(
           alignment: Alignment.centerLeft,
@@ -107,8 +115,16 @@ class _DrillState extends State<_DrillPage> with StudyClock {
       if (!hidden)
         ModelReply(
           twister ? arena[i] : studio[i].$2,
+          phraseSize: _phraseSize(context, twister ? 32 : 25),
           emphasis: !twister && i == 4 ? (contrast == 1 ? 'I' : 'blue') : null,
         ),
+      if (!twister && i >= voiceDrills.length)
+        Text(
+          'Your turn · ${studio[i].$3}',
+          style: Theme.of(context).textTheme.titleMedium,
+        )
+      else if (!hidden)
+        _PaceGuide(twister ? arena[i] : studio[i].$2),
       if (!twister && [4, 10, 11].contains(i))
         _Contrast(i, contrast, (v) => setState(() => contrast = v)),
 
@@ -122,7 +138,7 @@ class _DrillState extends State<_DrillPage> with StudyClock {
           value: hidden,
           onChanged: (v) => setState(() => hidden = v),
         ),
-      if (twister) Note(Text(arenaCues[i ~/ 5]), color: butter),
+      if (twister) Text(arenaCues[i ~/ 5]),
       if (hidden)
         const Text(
           'Try the phrase from memory. Then reveal it and check the sounds.',
@@ -133,7 +149,7 @@ class _DrillState extends State<_DrillPage> with StudyClock {
   Art get _promptArt => area == _Area.connect
       ? switch (i) {
           0 || 7 => Art.storage,
-          2 => Art.cafe,
+          2 => Art.message,
           4 || 6 => Art.calendar,
           _ => Art.chat,
         }
@@ -149,30 +165,29 @@ class _DrillState extends State<_DrillPage> with StudyClock {
 
   List<Widget> _respond() => [
     if (area == _Area.connect) ...[
-      VocoArt(_promptArt, height: 172),
-      Note(
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('“$title”', style: Theme.of(context).textTheme.titleLarge),
-            if (hasClip(title)) ListenButton(text: title),
-          ],
+      _scenarioCard(),
+      if (!revealed) ...[
+        Text(
+          'Reply in your own words.',
+          style: Theme.of(context).textTheme.titleLarge,
         ),
-      ),
-      Text(
-        'Reply in your own words.',
-        style: Theme.of(context).textTheme.titleLarge,
-      ),
-      Text('Acknowledge the concern. ${_objectives[i]}'),
+        Text('Acknowledge the concern. ${_objectives[i]}'),
+      ],
     ] else ...[
       Note(
-        ArtPair(
-          _promptArt,
-          height: 124,
-          child: Text(title, style: Theme.of(context).textTheme.titleLarge),
+        Row(
+          children: [
+            if (VocoArt.fits(context) &&
+                MediaQuery.sizeOf(context).width >= 360)
+              SizedBox(width: 120, child: VocoArt(_promptArt, height: 116)),
+            Expanded(
+              child: Text(title, style: Theme.of(context).textTheme.titleLarge),
+            ),
+          ],
         ),
         color: butter,
       ),
+      if (hasClip(title)) ListenButton(text: title),
       if (VocoStore.of(context).get('untimed') == 'yes')
         const Text('Speak at your own pace.')
       else ...[
@@ -180,6 +195,31 @@ class _DrillState extends State<_DrillPage> with StudyClock {
       ],
     ],
   ];
+
+  Widget _scenarioCard() {
+    final prompt = Note(
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('“$title”', style: Theme.of(context).textTheme.titleLarge),
+          if (hasClip(title)) ListenButton(text: title),
+        ],
+      ),
+    );
+    if (revealed || !VocoArt.fits(context)) return prompt;
+    if (MediaQuery.sizeOf(context).width < 360) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [VocoArt(_promptArt, height: 140), prompt],
+      );
+    }
+    return Row(
+      children: [
+        Expanded(flex: 5, child: VocoArt(_promptArt, height: 174)),
+        Expanded(flex: 6, child: prompt),
+      ],
+    );
+  }
 
   List<Widget> _example() => [
     OutlinedButton(
@@ -227,7 +267,14 @@ class _DrillState extends State<_DrillPage> with StudyClock {
         CheckboxListTile(
           title: Text(label),
           contentPadding: EdgeInsets.zero,
-          controlAffinity: ListTileControlAffinity.leading,
+          controlAffinity: ListTileControlAffinity.trailing,
+          secondary: Icon(
+            label == _objectives[i]
+                ? Icons.tips_and_updates_outlined
+                : label == 'Reflect the concern'
+                ? Icons.hearing_rounded
+                : Icons.forum_outlined,
+          ),
           value: checks.contains(label),
           onChanged: (v) => setState(() {
             if (v == true) {

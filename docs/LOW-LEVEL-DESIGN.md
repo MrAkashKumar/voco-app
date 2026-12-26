@@ -13,9 +13,17 @@
 | Draft take | Timestamped AAC file under the drafts directory. Discarded on exit and cleared at next startup. |
 | Saved take | Recording with a JSON sidecar for prompt, duration and up to 42 waveform peaks. Saving moves the recording to the takes directory. Deleting a recording leaves learning history intact. File operations and SQL reset are separate operations. |
 
+## Communication challenges
+
+[Communication skills](../lib/practice/communication.dart) pairs two challenges per level with existing [course models](../lib/practice/curriculum.dart). Keep their order stable. The index identifies both the recording source and the persisted skill. Append new items or migrate these references together.
+
+The prompt and reflection step live in widget state. Leaving before a rating creates no attempt. Finishing writes a Communication event and the latest skill rating in one local transaction. A repeat adds practice time and history while the practiced count remains distinct. Growth can reopen the skill by ID. A rating is self-reported and never awards assessment credit.
+
+[Lesson words](../lib/language/lesson_words.dart) filters bookmarked terms only. Existing bookmark and review keys remain valid. Historical Dictionary events display as Word review.
+
 ## Playback and interruption
 
-[Playback](../lib/audio/playback.dart) resolves a trimmed display string to the current flavour’s local file. A newer play or stop request invalidates older requests. Only a completed stream returns success. Repeat pauses before seeking and plays twice. Tapping another word, leaving a route or losing foreground focus cancels previous playback. Missing content offers written practice. No microphone access is required.
+[Playback](../lib/audio/playback.dart) uses a local [clip index](../lib/audio/clip_index.dart). Exact text wins. Differences in case, punctuation and spacing resolve only when there is one matching file. The active selection records the text, speed and repeat mode so switching from normal to slow playback starts the requested mode. A newer play or stop request invalidates older requests. Only a completed stream returns success. Repeat pauses before seeking and plays twice. Tapping another word, leaving a route or losing foreground focus cancels previous playback. Missing content offers written practice. No microphone access is required.
 
 [Recording](../lib/audio/recorder.dart) checks free space before requesting permission. It requires 20 MiB available, caps a take at 120 seconds and stops on interruption or backgrounding. It never restarts capture automatically. Explicit Save keeps a take. Back prompts before dropping unsaved takes. Permission denial offers OS settings. After granting access, the learner explicitly starts recording.
 

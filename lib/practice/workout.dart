@@ -262,10 +262,11 @@ class _WorkoutState extends State<WorkoutPage> {
           key: ValueKey(reviewing),
           intro: [
             if (!active) ..._setup(),
-            Text(
-              '${topics[topic]} · $minutes min',
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
+            if (!reviewing)
+              Text(
+                '${topics[topic]} · $minutes min',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
             if (!active)
               const Text('Go at your own pace. Take a break at any time.'),
             if (active && step < plan.length)
@@ -409,7 +410,7 @@ class _WorkoutState extends State<WorkoutPage> {
     Text(
       minutes == 5
           ? 'Review & recap · 1 min'
-          : 'Compare or retry · 2 min\nReflect · 1 min',
+          : 'Compare · 2 min   /   Reflect · 1 min',
     ),
     FilledButton(
       onPressed: busy
@@ -438,23 +439,17 @@ class _WorkoutState extends State<WorkoutPage> {
   ];
 
   List<Widget> _recap() => [
-    Note(
-      ArtPair(
-        done.length == plan.length ? Art.trophy : Art.sprout,
-        height: 80,
-        child: Text(
-          '${done.length} of ${plan.length} activities complete',
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
-      ),
-      color: butter,
-    ),
+    if (done.length == plan.length)
+      const PracticeArt(PracticeScene.celebrate)
+    else
+      const VocoArt(Art.sprout, height: 148),
+    Center(child: Tag('${done.length} of ${plan.length} activities complete')),
     if (done.isNotEmpty)
       const Text('Did you name the key detail and leave room for a reply?')
     else
       const Text('No practice credit yet. Pick a step below to try it.'),
     if (done.isNotEmpty)
-      _Review(_end, 'Finish workout')
+      _Review(_end, 'Finish workout', focusFirst: true)
     else
       FilledButton(
         onPressed: busy

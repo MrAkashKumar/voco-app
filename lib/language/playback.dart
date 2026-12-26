@@ -17,47 +17,38 @@ class Playback extends StatelessWidget {
   final VoidCallback? onNormal;
 
   @override
-  Widget build(BuildContext context) => Wrap(
-    spacing: 6,
-    runSpacing: 6,
-    crossAxisAlignment: WrapCrossAlignment.center,
-    children: [
-      _control(
-        context,
-        label,
-        Icons.volume_up_rounded,
-        onNormal ?? () => playClip(context, text),
-      ),
-      _control(
-        context,
-        'Slow 0.75×',
-        Icons.slow_motion_video_rounded,
-        () => playClip(context, text, slow: true),
-      ),
-      ValueListenableBuilder<String?>(
-        valueListenable: activeClip,
-        builder: (context, active, control) => DecoratedBox(
-          decoration: BoxDecoration(
-            color: active == text
-                ? Theme.of(context).colorScheme.primary
-                : Colors.transparent,
-            shape: BoxShape.circle,
-          ),
-          child: IconButtonTheme(
-            data: IconButtonThemeData(
-              style: IconButton.styleFrom(
-                foregroundColor: active == text
-                    ? Theme.of(context).colorScheme.onPrimary
-                    : Theme.of(context).colorScheme.onSurface,
-              ),
+  Widget build(BuildContext context) {
+    if (!hasClip(text)) {
+      return const Text('Text practice · No recording in this edition.');
+    }
+    return ValueListenableBuilder<PlayingClip?>(
+      valueListenable: activeClip,
+      builder: (context, active, _) {
+        final normal = active == (text: text, slow: false, repeat: false);
+        final slower = active == (text: text, slow: true, repeat: false);
+        return Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            _control(
+              context,
+              normal ? 'Stop' : label,
+              normal ? Icons.stop_circle : Icons.volume_up_rounded,
+              normal ? stopClip : onNormal ?? () => playClip(context, text),
             ),
-            child: control!,
-          ),
-        ),
-        child: ListenButton(text: text, repeat: true, slow: slow),
-      ),
-    ],
-  );
+            _control(
+              context,
+              slower ? 'Stop' : 'Slow 0.75×',
+              slower ? Icons.stop_circle : Icons.slow_motion_video_rounded,
+              slower ? stopClip : () => playClip(context, text, slow: true),
+            ),
+            ListenButton(text: text, repeat: true, slow: slow),
+          ],
+        );
+      },
+    );
+  }
 
   Widget _control(
     BuildContext context,

@@ -32,6 +32,7 @@ class _WorldState extends State<_World> with StudyClock {
   late final id = widget.form?.clipId(widget.position) ?? _item(widget.slot!);
   late final available = widget.media.available(passage.transcript);
   final selected = [-1, -1];
+  int questionIndex = 0;
   bool restored = false, busy = false, playing = false, submitted = false;
   bool helped = false, heard = false, reading = false, failed = false;
   bool get checking => widget.form != null;
@@ -182,7 +183,7 @@ class _WorldState extends State<_World> with StudyClock {
           children: [
             ArtPair(
               checking ? Art.headphones : Art.listener,
-              height: 94,
+              height: 80,
               child: FilledButton.icon(
                 onPressed: playing
                     ? widget.media.stop
@@ -245,16 +246,36 @@ class _WorldState extends State<_World> with StudyClock {
 
   List<Widget> _exercise() => ready
       ? [
-          ..._question(passage.main, 0),
-          ..._question(passage.detail, 1),
-          FilledButton(
-            onPressed: blocked || selected.contains(-1) ? null : _submit,
-            child: Text(
-              checking
-                  ? (widget.position == 3 ? 'Finish form' : 'Next clip')
-                  : 'Check both answers',
-            ),
+          ..._question(
+            questionIndex == 0 ? passage.main : passage.detail,
+            questionIndex,
           ),
+          if (questionIndex == 0)
+            FilledButton.icon(
+              onPressed: blocked || selected.first < 0
+                  ? null
+                  : () => setState(() => questionIndex = 1),
+              iconAlignment: IconAlignment.end,
+              icon: const Icon(Icons.arrow_forward_rounded),
+              label: const Text('Next question'),
+            )
+          else ...[
+            FilledButton(
+              onPressed: blocked || selected.contains(-1) ? null : _submit,
+              child: Text(
+                checking
+                    ? (widget.position == 3 ? 'Finish form' : 'Next clip')
+                    : 'Check both answers',
+              ),
+            ),
+            TextButton.icon(
+              onPressed: blocked
+                  ? null
+                  : () => setState(() => questionIndex = 0),
+              icon: const Icon(Icons.arrow_back),
+              label: const Text('Previous question'),
+            ),
+          ],
         ]
       : [
           const Text(
@@ -265,15 +286,21 @@ class _WorldState extends State<_World> with StudyClock {
   List<Widget> _question(Question question, int i) => [
     Align(
       alignment: Alignment.centerLeft,
-      child: Tag('Question ${i + 1} of 2'),
+      child: Semantics(liveRegion: true, child: Tag('Question ${i + 1} of 2')),
     ),
-    Text(question.prompt, style: Theme.of(context).textTheme.titleLarge),
+    Text(question.prompt, style: Theme.of(context).textTheme.headlineSmall),
     for (final (choice, answer) in question.answers.indexed)
       Semantics(
         selected: selected[i] == choice,
         child: OutlinedButton(
           onPressed: blocked ? null : () => _choose(i, choice),
           style: OutlinedButton.styleFrom(
+            side: BorderSide(
+              color: selected[i] == choice
+                  ? Theme.of(context).colorScheme.primary
+                  : Theme.of(context).colorScheme.outlineVariant,
+              width: selected[i] == choice ? 1.5 : 1,
+            ),
             backgroundColor: selected[i] == choice
                 ? paperColor(context, mint)
                 : null,
@@ -286,7 +313,7 @@ class _WorldState extends State<_World> with StudyClock {
                 selected[i] == choice
                     ? Icons.radio_button_checked
                     : Icons.radio_button_unchecked,
-                size: 20,
+                size: 22,
                 color: Theme.of(context).colorScheme.primary,
               ),
               const SizedBox(width: 10),
@@ -339,8 +366,11 @@ class _WorldState extends State<_World> with StudyClock {
   }
 }
 
+double _phraseSizeForTranscript(Passage passage) =>
+    passage.transcript.length > 100 ? 18 : 20;
+
 List<Widget> _explanations(Passage passage, _Response response) => [
-  ModelReply(passage.transcript),
+  ModelReply(passage.transcript, phraseSize: _phraseSizeForTranscript(passage)),
   for (final (q, answer) in [
     (passage.main, response.main),
     (passage.detail, response.detail),
@@ -348,7 +378,7 @@ List<Widget> _explanations(Passage passage, _Response response) => [
     Text(q.prompt, style: const TextStyle(fontWeight: FontWeight.w800)),
     Note(
       Text(
-        '${q.key == answer ? "Correct" : "You chose: ${q.answers[answer]}"}\n${q.answers[q.key]}. ${q.reason}',
+        '${q.key == answer ? "✓ " : "You chose: ${q.answers[answer]}\n"}${q.answers[q.key]}. ${q.reason}',
       ),
       color: q.key == answer ? mint : butter,
     ),
@@ -363,6 +393,23 @@ class WorldPage extends StatefulWidget {
 
 class _WorldPageState extends State<WorldPage> {
   int region = 0;
+  final _clipsStart = GlobalKey();
+
+  void _selectRegion(int index) {
+    setState(() => region = index);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final target = _clipsStart.currentContext;
+      if (target == null) return;
+      Scrollable.ensureVisible(
+        target,
+        alignment: .15,
+        duration: MediaQuery.disableAnimationsOf(target)
+            ? Duration.zero
+            : const Duration(milliseconds: 230),
+      );
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final practiced = VocoStore.of(context).history
@@ -373,11 +420,20 @@ class _WorldPageState extends State<WorldPage> {
       'World',
       'Global listening',
       [
+        Semantics(
+          key: _clipsStart,
+          header: true,
+          liveRegion: true,
+          child: Text(
+            '${regions[region]} · Practice',
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+        ),
         for (var i = region; i < passages.length; i += regions.length)
           _clipLink(context, i, practiced.contains('world-$i')),
       ],
       intro: [
-        const VocoArt(Art.world, height: 176),
+        const VocoArt(Art.world, height: 166),
         Text(
           previewAudio
               ? 'Synthetic voices for practice. Regions describe the scenarios, not the accents.'
@@ -386,20 +442,13 @@ class _WorldPageState extends State<WorldPage> {
               : 'Choose a region and practice with the transcript.',
         ),
         Text('Choose a region', style: Theme.of(context).textTheme.titleLarge),
-        Wrap(
-          spacing: 8,
-          runSpacing: 4,
-          children: [
-            for (final (i, name) in regions.indexed)
-              ChoiceChip(
-                label: Text(name),
-                selected: region == i,
-                showCheckmark: false,
-                selectedColor: paperColor(context, butter),
-                onSelected: (_) => setState(() => region = i),
-              ),
-          ],
-        ),
+        for (final (i, name) in regions.indexed)
+          _RegionButton(
+            index: i,
+            label: name,
+            selected: region == i,
+            onTap: () => _selectRegion(i),
+          ),
       ],
     );
   }
@@ -417,4 +466,208 @@ class _WorldPageState extends State<WorldPage> {
           : 'Transcript · 2 questions',
     );
   }
+}
+
+class _RegionButton extends StatelessWidget {
+  const _RegionButton({
+    required this.index,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+  final int index;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Semantics(
+      selected: selected,
+      child: OutlinedButton(
+        style: OutlinedButton.styleFrom(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          foregroundColor: theme.colorScheme.onSurface,
+          backgroundColor: selected ? paperColor(context, mint) : null,
+          side: BorderSide(
+            color: selected
+                ? theme.colorScheme.primary
+                : theme.colorScheme.outlineVariant,
+          ),
+        ),
+        onPressed: onTap,
+        child: Row(
+          children: [
+            if (VocoArt.fits(context)) ...[
+              ExcludeSemantics(
+                child: CustomPaint(
+                  size: const Size(76, 46),
+                  painter: _Skyline(index),
+                ),
+              ),
+              const SizedBox(width: 12),
+            ],
+            Expanded(
+              child: Text(
+                label,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+            const SizedBox(width: 6),
+            Icon(
+              Icons.arrow_circle_right_rounded,
+              color: theme.colorScheme.primary,
+              size: 28,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Tiny vector landmarks share a 76 × 46 canvas and the same waterline.
+class _Skyline extends CustomPainter {
+  const _Skyline(this.region);
+  final int region;
+  static const _sea = Color(0xff008b78);
+  static const _gold = Color(0xffffc535);
+  static const _pine = Color(0xff034f47);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawCircle(const Offset(38, 23), 21, Paint()..color = mint);
+    canvas.drawCircle(const Offset(54, 14), 8, Paint()..color = _gold);
+    switch (region) {
+      case 0:
+        _marina(canvas);
+      case 1:
+        _church(canvas);
+      case 2:
+        _clockTower(canvas);
+      case 3:
+        _skyline(canvas);
+    }
+    _block(canvas, 2, 37, 72, 3, _pine);
+    _block(canvas, 11, 41, 30, 2, _sea);
+    _block(canvas, 46, 41, 14, 2, _sea);
+  }
+
+  void _block(
+    Canvas canvas,
+    double x,
+    double y,
+    double w,
+    double h,
+    Color color,
+  ) {
+    canvas.drawRect(Rect.fromLTWH(x, y, w, h), Paint()..color = color);
+  }
+
+  void _marina(Canvas canvas) {
+    for (final x in [10.0, 23.0, 36.0]) {
+      _block(canvas, x, 15, 8, 22, _sea);
+      _block(canvas, x, 15, 3, 22, _pine);
+      for (var y = 19.0; y < 35; y += 4) {
+        _block(canvas, x + 4, y, 3, 1, mint);
+      }
+    }
+    canvas.drawPath(
+      Path()
+        ..moveTo(3, 12)
+        ..quadraticBezierTo(30, 13, 51, 9)
+        ..quadraticBezierTo(49, 18, 8, 17)
+        ..close(),
+      Paint()..color = _pine,
+    );
+    for (final x in [54.0, 65.0]) {
+      _block(canvas, x, 24, 3, 14, _pine);
+      canvas.drawPath(
+        Path()
+          ..moveTo(x - 6, 21)
+          ..lineTo(x + 9, 21)
+          ..lineTo(x + 2, 31)
+          ..close(),
+        Paint()..color = _sea,
+      );
+    }
+  }
+
+  void _church(Canvas canvas) {
+    for (final x in [17.0, 49.0]) {
+      _block(canvas, x, 17, 10, 20, _gold);
+      canvas.drawPath(
+        Path()
+          ..moveTo(x - 2, 17)
+          ..lineTo(x + 5, 6)
+          ..lineTo(x + 12, 17)
+          ..close(),
+        Paint()..color = _pine,
+      );
+      _block(canvas, x + 3, 20, 4, 6, _pine);
+    }
+    _block(canvas, 27, 21, 22, 16, _sea);
+    _block(canvas, 35, 28, 6, 9, _pine);
+    canvas.drawPath(
+      Path()
+        ..moveTo(24, 22)
+        ..lineTo(38, 11)
+        ..lineTo(52, 22)
+        ..close(),
+      Paint()..color = _pine,
+    );
+    canvas.drawCircle(const Offset(38, 19), 2, Paint()..color = mint);
+    for (final x in [8.0, 67.0]) {
+      _block(canvas, x, 28, 2, 9, _pine);
+      canvas.drawCircle(Offset(x + 1, 27), 6, Paint()..color = _sea);
+    }
+  }
+
+  void _clockTower(Canvas canvas) {
+    _block(canvas, 6, 24, 60, 13, _sea);
+    for (var x = 8.0; x < 67; x += 6) {
+      _block(canvas, x, 21, 3, 16, _pine);
+      _block(canvas, x, 27, 2, 6, _gold);
+    }
+    _block(canvas, 28, 13, 15, 24, _gold);
+    canvas.drawPath(
+      Path()
+        ..moveTo(26, 14)
+        ..lineTo(35.5, 0)
+        ..lineTo(45, 14)
+        ..close(),
+      Paint()..color = _pine,
+    );
+    canvas.drawCircle(const Offset(35.5, 20), 5, Paint()..color = _pine);
+    canvas.drawCircle(const Offset(35.5, 20), 4, Paint()..color = Colors.white);
+    canvas.drawPath(
+      Path()
+        ..moveTo(35.5, 17)
+        ..lineTo(35.5, 20)
+        ..lineTo(38, 21),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.4
+        ..color = _pine,
+    );
+  }
+
+  void _skyline(Canvas canvas) {
+    for (final (i, y) in [24.0, 16.0, 23.0, 11.0, 19.0, 14.0, 27.0].indexed) {
+      final x = 5.0 + i * 9;
+      _block(canvas, x, y, 9, 37 - y, i.isEven ? _sea : _pine);
+      for (var row = y + 3; row < 35; row += 5) {
+        _block(canvas, x + 2, row, 2, 2, _gold);
+        _block(canvas, x + 5, row, 2, 2, mint);
+      }
+    }
+    _block(canvas, 34, 7, 5, 5, _pine);
+    _block(canvas, 36, 1, 1, 7, _pine);
+  }
+
+  @override
+  bool shouldRepaint(_Skyline oldDelegate) => oldDelegate.region != region;
 }

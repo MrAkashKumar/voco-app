@@ -1,3 +1,7 @@
+import 'sound_content.dart';
+export 'sound_content.dart';
+export 'skill_content.dart';
+
 const topics = [
   'Delivery',
   'Introductions',
@@ -170,7 +174,7 @@ const lessons = [
 ];
 
 typedef Drill = (String, String, String);
-const studio = <Drill>[
+const voiceDrills = <Drill>[
   (
     'Phrase breaks',
     'The labels are ready. / The boxes arrive tomorrow.',
@@ -231,8 +235,52 @@ const studio = <Drill>[
     'You’re here / already!',
     'Try surprise, then quiet relief. What changed?',
   ),
+  (
+    'Smooth linking',
+    'Pick it up / and pass it on.',
+    'Join “pick it up” smoothly. Try again with “send it out”.',
+  ),
+  (
+    'A gentle pitch lift',
+    'Is this your seat? / May I sit here?',
+    'Lift your pitch slightly at the end of each question. Ask about a free table next.',
+  ),
+  (
+    'Correct a detail',
+    'I said thirteen, / not thirty.',
+    'Stress the last part of thirteen and the first part of thirty. Try fourteen and forty.',
+  ),
+  (
+    'A steady stream',
+    'We can start now, / or wait for the others.',
+    'Say each half comfortably. Pause at the comma, then offer two plans of your own.',
+  ),
+  (
+    'Clear final sounds',
+    'She checked the lists / and packed the gifts.',
+    'Keep the last sounds in checked and packed short. Avoid adding an extra vowel.',
+  ),
+  (
+    'Emphasis in a list',
+    'We need paper, / pencils / and a ruler.',
+    'Give each item a beat. Let your pitch settle on the last one. Name three things on your desk.',
+  ),
+  (
+    'A calm interruption',
+    'Excuse me, / could I add one point?',
+    'Start gently, pause, then stress “one”. Add a suggestion in your own words.',
+  ),
+  (
+    'Confident summary',
+    'We fixed the issue. / The next step is testing.',
+    'Stress “fixed” and “testing”. Summarise a task you completed and what comes next.',
+  ),
 ];
 
+final studio = List<Drill>.unmodifiable([
+  ...voiceDrills,
+  for (final sound in soundLessons) (sound.title, sound.words, sound.practice),
+]);
 const arenaCues = [
   'Keep the first consonant clear.',
   'Let both consonants in each group come through.',
@@ -241,6 +289,9 @@ const arenaCues = [
   'Try a light tongue tap behind your teeth for L.',
   'Rehearse each half. Hide the text and try from memory.',
   'Pause between ideas. Repeat with a different key word.',
+  'Separate S, SH and CH. Say each half slowly, then join them without rushing.',
+  'Keep the final consonants audible before the next group begins. Try two clean rounds.',
+  'Use three short beats. Start slowly, then try the whole line from memory.',
 ];
 
 const arena = [
@@ -279,6 +330,21 @@ const arena = [
   'Clever cooks / quickly clean cracked cups',
   'Twelve train tickets / slipped through small slots',
   'Three little lorries / rolled round the narrow road',
+  'Six shy chefs / chose shiny silver spoons',
+  'Sheila switched seats / as Charlie shuffled sheets',
+  'Sasha stitched six patches / on seven checked shirts',
+  'Chase chose cheese / while Sue sliced shallots',
+  'Sharp scissors snipped / six short strips of silk',
+  'Max stacked six desks / next to twelve black chests',
+  'The guests checked their lists / and packed their last gifts',
+  'Kate fixed cracked clocks / while Jack stacked thick blocks',
+  'Six skilled scouts / crossed both steep slopes',
+  'Frost swept past / the last three street lamps',
+  'Three brave brothers / brought bright brass brushes / through the crowded square',
+  'Rory rarely lends / Lily’s little blue ruler / to the library clerk',
+  'Twelve swift cyclists / switched tracks twice / before the final stretch',
+  'Five weary weavers / wove vivid violet vines / into wide wool scarves',
+  'Freshly pressed shirts / slipped from six shelves / onto freshly swept steps',
 ];
 
 const speak = <Drill>[

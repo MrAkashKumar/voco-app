@@ -1,14 +1,14 @@
 # Voco · Spoken grammar and conversation workbook
 
-[Course sequence](LEARNING-DESIGN.md) · [Dictionary](DICTIONARY.md) · [Product requirements](PRD.md)
+[Course sequence](LEARNING-DESIGN.md) · [Lesson words](DICTIONARY.md) · [Product requirements](PRD.md)
 
-**Phase 1 content baseline.** Six communication stages, two existing lesson situations per stage, three spoken tasks per situation. The 36 prompts below are original teaching drafts. Each stage also has a short choice check. The seven Arena levels at the end are a separate articulation progression. These are internal learning levels, with no certification claim.
+**Phase 1 content baseline.** Six communication stages, two existing lesson situations per stage, three spoken tasks per situation. The 36 prompts below are original teaching drafts. Each stage also has a short choice check. The ten Arena levels at the end are a separate articulation progression. These are internal learning levels, with no certification claim.
 
 ## How a session works
 
-Practice → Grammar opens the six stages. From a guided lesson, choose Grammar tip during Adapt. Return to the same step with the original draft intact. A five-minute practice can use one situation, three prompts, a check and one retry. A longer session adds the second situation, dictionary recall and a new reply.
+Practice → Grammar opens the six stages. From a guided lesson, choose Grammar tip during Adapt. Return to the same step with the original draft intact. A five-minute practice can use one situation, three prompts, a check and one retry. A longer session adds the second situation, saved word recall and a new reply.
 
-1. Hear the model at normal speed or 0.75×. Tap a word for audio, or choose Meaning for a linked dictionary entry. Notice one grammar pattern.
+1. Hear the model at normal speed or 0.75×. Tap a word for audio, or choose Meaning for a linked lesson word. Notice one grammar pattern.
 2. Speak before revealing the sample. Change names, times or details to make it personal. Recording is optional. Do not require typing.
 3. For a closed choice, store the first selection and explain the key. For an open response, compare with the example and self-check. Accept other natural phrasing. The phone does not transcribe, judge an accent or diagnose grammar from speech.
 4. Mark Again or Comfortable, or leave unrated. Complete one situation when all three prompts have been practiced. Replays add no completions. Save progress locally, offer unfinished work first and surface Again on the next practice day. A standalone grammar exercise never finishes a course lesson.
@@ -115,7 +115,7 @@ Practice → Grammar opens the six stages. From a guided lesson, choose Grammar 
 
 **Transfer** — A supplier can deliver only part of an order. Confirm the quantity, propose a backup and summarize who will call whom. Could a listener act on your summary?
 
-## Extra articulation practice · Arena levels 1–7
+## Extra articulation practice · Arena levels 1–10
 
 Use both tables together for **five distinct phrases per level, 35 total**. Start slowly, chunk at the slash and repeat at a comfortable pace. Offer an optional ordinary sentence using the same sound. Clarity takes priority over speed.
 
@@ -128,6 +128,9 @@ Use both tables together for **five distinct phrases per level, 35 total**. Star
 | 5 | Lily reads / Riley’s letters | Red lights / line the road | R and L |
 | 6 | Three friends / threaded thin ribbons | Fresh fruit / from five farms | Changing sound groups |
 | 7 | Six swift swimmers / switched lanes twice | Bright blue boats / drift past rocky bridges | Rhythm across groups |
+| 8 | Six shy chefs / chose shiny silver spoons | Sheila switched seats / as Charlie shuffled sheets | S, SH and CH |
+| 9 | Max stacked six desks / next to twelve black chests | The guests checked their lists / and packed their last gifts | Final consonant clusters |
+| 10 | Three brave brothers / brought bright brass brushes / through the crowded square | Rory rarely lends / Lily’s little blue ruler / to the library clerk | Three-part fluency |
 
 | Level | Practice C | Practice D | Practice E |
 |---|---|---|---|
@@ -138,6 +141,9 @@ Use both tables together for **five distinct phrases per level, 35 total**. Star
 | 5 | Laura rolls / little red ribbons | Larry rarely / loses letters | Really lovely / lemon rolls |
 | 6 | Thin threads / through thick cloth | Four thoughtful friends / found fresh figs | Three fresh loaves / fell from the shelf |
 | 7 | Clever cooks / quickly clean cracked cups | Twelve train tickets / slipped through small slots | Three little lorries / rolled round the narrow road |
+| 8 | Sasha stitched six patches / on seven checked shirts | Chase chose cheese / while Sue sliced shallots | Sharp scissors snipped / six short strips of silk |
+| 9 | Kate fixed cracked clocks / while Jack stacked thick blocks | Six skilled scouts / crossed both steep slopes | Frost swept past / the last three street lamps |
+| 10 | Twelve swift cyclists / switched tracks twice / before the final stretch | Five weary weavers / wove vivid violet vines / into wide wool scarves | Freshly pressed shirts / slipped from six shelves / onto freshly swept steps |
 
 ## Content acceptance
 

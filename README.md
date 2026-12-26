@@ -1,14 +1,28 @@
 # Voco · Offline English practice
 
-Voco is a Flutter app for Android phones and iPhones. Practice spoken English through short lessons, daily workouts, Grammar Studio, an offline dictionary and World listening. History, settings and saved takes stay on the device. No account, API, analytics, network request or runtime voice download is needed.
+Voco is a Flutter app for Android phones and iPhones. Practice spoken English through short lessons, daily workouts, Grammar Studio, guided speaking challenges and World listening. History, settings and saved takes stay on the device. No account, API, analytics, network request or runtime voice download is needed.
 
-**Try the [Android ARM64 preview](builds/android/preview/app-arm64-v8a-preview-release.apk)** for offline pronunciation. This development build uses synthetic voices. It has its own app ID and local history. World offers 16 training clips and two four-clip practice forms. The preview never awards verified listening credit.
+**Pronunciation** · Choose Practice → Mouth movements. Pick a word and tap Next step to see how to shape the initial sound, then release it into the vowel. Replay a movement or tap a word to hear it in the preview. The yellow dot shows the tongue tip in the side view. Reduced motion shows one still position per step.
 
-The separate store candidate excludes all generated speech. Human recordings, rights clearance, physical-device testing and publisher signing are still required. Neither edition has been submitted. Phase 2 stays out of scope until Phase 1 is live on both stores.
+[Sound library](previews/android/pronunciation/sounds.png) · [Get ready](previews/android/pronunciation/ready.png) · [Shape the sound](previews/android/pronunciation/shape.png) · [Say the word](previews/android/pronunciation/release.png)
 
-[Android builds](builds/android/) · [Test evidence and audio authoring](docs/DEVELOPMENT.md) · [Compare all 89 views](previews/android/audit/index.html) · [Android screenshots](previews/android/) · [Source](lib/) · [Tests](test/)
+**Voice practice** · Open Practice → Studio for 30 voice exercises or Arena for 50 tongue twisters. Levels 8–10 cover sound contrasts, consonant clusters and three-part phrases. Choose Practice in chunks to follow the animated guide. With reduced motion, tap Next phrase to advance manually.
 
-**Verification** · 75 host tests and four Android visual suites passed. The suites covered 89 states with 267 additional compact and iPhone-style reflow checks. The [full report](docs/VIEW-AUDIT.md) separates fixture data and simulated layouts from native testing. Native iPhone validation is pending.
+[Voice guide](previews/android/voice/studio-17.png) · [Level 10 practice](previews/android/voice/arena-49.png)
+
+After recording, tap Play and then Pause to hold your place. Resume continues from there. Stop returns to the beginning. Starting another take switches the controls to that recording.
+
+**Communication practice** · Open Today → Communication skills or Practice → Speaking skills. Choose any of 12 challenges across six levels. Study a model, answer a new prompt aloud and reflect. Recording is optional. Growth keeps your practice history and saved words.
+
+[Challenges](previews/android/communication/20a.png) · [Model reply](previews/android/communication/20b.png) · [Practice](previews/android/communication/20c.png) · [Self-check](previews/android/communication/21a.png) · [Progress](previews/android/communication/21b.png) · [Clarification example](previews/android/communication/21c.png)
+
+**Install the [universal Android preview](builds/android/universal/Voco-1.0.0-preview-universal.apk)** for offline pronunciation. This development build uses synthetic voices. It has its own app ID and local history. World offers 16 training clips and two four-clip practice forms. The preview never awards verified listening credit.
+
+The separate [universal store candidate](builds/android/universal/Voco-1.0.0-store-universal.apk) excludes all generated speech. Human recordings, rights clearance, physical-device testing and publisher signing are still required. Neither edition has been submitted. Phase 2 stays out of scope until Phase 1 is live on both stores.
+
+[Android builds](builds/android/) · [Test evidence and audio authoring](docs/DEVELOPMENT.md) · [Previous 89-view comparison](previews/android/audit/index.html) · [Android screenshots](previews/android/) · [Source](lib/) · [Tests](test/)
+
+**Verification** · 84 host tests passed, including the compact welcome screen regression. The previous Android language suite passed 33 views and 99 additional layout checks. See the [dark theme](previews/android/communication/26a.png) and [universal APK launch screens](previews/android/universal/screens.jpg). The earlier four Android visual suites covered 89 states with 267 additional compact and iPhone-style reflow checks. The [full report](docs/VIEW-AUDIT.md) separates fixture data and simulated layouts from native testing. Native iPhone validation is pending.
 
 ## Start here
 
@@ -103,11 +117,16 @@ flutter run --flavor preview -d EMULATOR_ID
 
 **Install an APK without running Flutter**
 
-The workspace includes local packages under `builds/android/`. Git excludes these generated binaries. In a source-only checkout, [build the packages first](#5-verify-the-build) and use the output directory printed by Flutter. Use the [preview APKs](builds/android/preview/) or [store APKs](builds/android/store/). Pick the matching CPU architecture. Most recent phones use arm64-v8a. You can also copy the APK to a test phone and open it using the phone's file manager.
+Use the [universal preview](builds/android/universal/Voco-1.0.0-preview-universal.apk) for offline speech or the [store candidate](builds/android/universal/Voco-1.0.0-store-universal.apk) for text-only practice. Both target Android 7.0 (API 24) or later on ARMv7, ARM64 and x86-64. Screen size does not affect the choice. These release-mode builds use the local development signing key.
+
+1. Copy your chosen APK to the phone and open it in Files. If prompted, allow installation for that file manager and turn the permission back off after installing.
+2. Select Install or Update. Each edition has independent progress. An update requires the same signing key and package ID. Keep the installed app if Android reports a signature mismatch to avoid losing recordings and progress.
+3. Open Voco with airplane mode enabled. The microphone is optional.
+
+For a USB-connected test phone, use the following command. The [smaller preview packages](builds/android/preview/) and [smaller store packages](builds/android/store/) require selecting the correct processor. Git excludes generated APKs. In a source-only checkout, [build them first](#5-verify-the-build).
 
 ```sh
-adb -s ANDROID_DEVICE_ID shell getprop ro.product.cpu.abi
-adb -s ANDROID_DEVICE_ID install -r builds/android/preview/app-arm64-v8a-preview-release.apk
+adb -s ANDROID_DEVICE_ID install -r builds/android/universal/Voco-1.0.0-preview-universal.apk
 ```
 
 ## 4. Run on iPhone
@@ -173,10 +192,24 @@ The test prints a line per completed view. See the [panel index](docs/VIEW-AUDIT
 
 1. Enable airplane mode and switch Wi-Fi off before first open. Skip setup and open a lesson.
 2. Select a word and replay it slowly in preview. In store check the written fallback. Decline microphone access and continue practicing.
-3. Search for “confirming”, save “confirm”, open World → Delivery and answer both questions.
+3. Open Communication skills → Ask for specifics. Tap “confirm” → Meaning → Save. Return to the challenge, try it aloud and finish the self-check. Open World → Delivery and answer both questions.
 4. Restart offline. Check Growth, saved words and lesson progress. In Settings open the CSV preview and cancel. Check both portrait and landscape, enlarged text and dark mode.
 
-**Build local test packages**
+**Build the universal APKs**
+
+Build number 4005 exceeds the previous split package codes (1001, 2001 and 4001). Increase it for future updates. The [SHA-256 checksums](builds/android/universal/SHA256SUMS) apply to the current local files.
+
+```sh
+mkdir -p builds/android/universal
+for edition in store preview; do
+  flutter build apk --release --flavor "$edition" --build-number 4005 --target-platform android-arm,android-arm64,android-x64
+  cp "build/app/outputs/flutter-apk/app-$edition-release.apk" "builds/android/universal/Voco-1.0.0-$edition-universal.apk"
+done
+python3 tool/check_android.py --universal
+(cd builds/android/universal && shasum -a 256 *.apk > SHA256SUMS && shasum -a 256 -c SHA256SUMS)
+```
+
+**Build processor-specific packages**
 
 Run the last command only on macOS with full Xcode. For a source-only checkout the local package links resolve after copying the builds. Repeat the documentation check then.
 
@@ -201,13 +234,13 @@ Android outputs go to `build/app/outputs/flutter-apk/`. The [checker](tool/check
 | INSTALL_FAILED_VERSION_DOWNGRADE | Split APKs can have a higher version code than debug. Use a fresh emulator or another test device. Uninstalling erases local progress and recordings. |
 | Xcode cannot find simctl | Check DEVELOPER_DIR points to full Xcode. Install a runtime, then check `xcrun simctl list devices available`. |
 | iPhone signing fails | Check team, developer account, bundle identifier, signing configuration and device pairing in Runner. |
-| Audio unavailable | Check flavor, media volume and output route. Store currently has no approved human audio. Microphone permission is only needed to record. |
+| Audio unavailable | Open Voco Preview → Practice → Mouth movements → TH · thought. Tap Hear “thought”, then tap “thin” and select Slow. Check media volume and Bluetooth output. Store currently has no approved human audio. Microphone permission is only needed to record. |
 | Plugin registration or stale build errors | Stop concurrent builds. Run `flutter clean`, then `flutter pub get` and rebuild one flavor. |
 
 ## 7. Contribute a change
 
 1. Read the [PRD](docs/PRD.md) and locate the relevant mockup and release test. Describe the learner problem, scope and acceptance criteria in an issue or a short change note.
-2. In a Git checkout create a focused branch, for example `git switch -c fix/dictionary-focus`. If working from a folder export, keep a patch and list the files changed.
+2. In a Git checkout create a focused branch, for example `git switch -c fix/skill-focus`. If working from a folder export, keep a patch and list the files changed.
 3. Keep feature behavior in its module. Reuse [study controls](lib/shared/components.dart), [local pages](lib/shared/widgets.dart) and [theme](lib/app/theme.dart). Split rendering, validation and persistence into small methods. Use stable content IDs and preserve stored progress.
 4. Add a regression test. For UI changes check narrow phones, rotation, text scaling, dark mode and keyboard insets. Include before and after screenshots using synthetic test data. Keep personal audio, exports, signing material and local SDK paths out of changes.
 5. Run the checks above. Update linked docs, audio coverage and release tests when behavior changes. Submit a focused pull request or patch with verification results, device details, known gaps and any migration or rollback steps.
@@ -242,8 +275,8 @@ Start with the [89-state audit](docs/VIEW-AUDIT.md) for panel-by-panel evidence.
 | Product | [Final PRD](docs/PRD.md) · [Learning design](docs/LEARNING-DESIGN.md) · [Release plan](docs/RELEASE-PLAN.md) |
 | Engineering | [High-level design](docs/HIGH-LEVEL-DESIGN.md) · [Low-level design](docs/LOW-LEVEL-DESIGN.md) · [Solution architecture](docs/SOLUTION-ARCHITECTURE.md) · [Development notes](docs/DEVELOPMENT.md) |
 | Interface | [Mobile design](docs/MOBILE-DESIGN.md) · [Responsive rules](docs/RESPONSIVE-DESIGN.md) · [Growth and history](docs/HISTORY-DASHBOARD.md) · [iPhone launch assets](docs/IOS-LAUNCH-ASSETS.md) |
-| Practice | [Grammar](docs/GRAMMAR-PRACTICE.md) · [Dictionary](docs/DICTIONARY.md) |
-| Visual references | [Current gallery](docs/mockups/README.md) · [Art briefs](docs/mockups/PROMPTS.md) · [Illustration sheet](assets/scenes.png) · [Original gallery](docs/mockups-original/README.md) |
+| Practice | [Grammar](docs/GRAMMAR-PRACTICE.md) · [Lesson words](docs/DICTIONARY.md) |
+| Visual references | [Current gallery](docs/mockups/README.md) · [Art briefs](docs/mockups/PROMPTS.md) · [Illustration sheet](assets/scenes.png) · [Practice portraits](assets/portraits.png) · [Original gallery](docs/mockups-original/README.md) |
 | Publication | [Store overview](docs/store/README.md) · [App Store](docs/store/APPLE.md) · [Play Store](docs/store/GOOGLE.md) · [Listing and discovery](docs/store/LISTING.md) |
 | Privacy | [Privacy policy](docs/store/PRIVACY-POLICY.md) · [Apple disclosures](docs/store/APPLE-PRIVACY.md) · [Google Data safety](docs/store/GOOGLE-DATA-SAFETY.md) · [Permissions](docs/store/PERMISSIONS.md) |
 | Support and licensing | [Deletion](docs/store/DATA-DELETION.md) · [Support](docs/store/SUPPORT.md) · [Terms](docs/store/TERMS.md) · [Rights register](docs/store/RIGHTS.md) |
@@ -256,7 +289,7 @@ The [archive](docs/archive/) contains earlier planning snapshots. Use the live d
 |---|---|
 | [lib/app](lib/app/) | Application shell, theme, welcome and Today |
 | [lib/practice](lib/practice/) | Course, workouts, Studio, Arena, Speak, Connect and World |
-| [lib/language](lib/language/) | Grammar and dictionary content, search, pronunciation selection and recall |
+| [lib/language](lib/language/) | Grammar and lesson vocabulary, search, pronunciation selection and recall |
 | [lib/growth](lib/growth/) and [lib/settings](lib/settings/) | Progress summaries, history, goals, privacy, help and controls |
 | [lib/audio](lib/audio/) and [lib/data](lib/data/) | Playback, recording, local database, transactions and export |
 | [lib/shared](lib/shared/) | Reusable responsive pages, study controls and recording summaries |
@@ -269,7 +302,7 @@ The [archive](docs/archive/) contains earlier planning snapshots. Use the live d
 | Destination | Main action | What persists locally |
 |---|---|---|
 | Today | Start or resume a lesson, select 5 or 15 minutes, find a term | Current step, preferences and chosen plan |
-| Practice | Explore the six-stage course, Studio, Arena, World, Speak, Connect, Grammar Studio and Dictionary | Attempts, answer evidence, bookmarked terms and chosen takes |
+| Practice | Explore the six-stage course, Studio, Arena, World, Speak, Connect, Grammar Studio and Speaking skills | Attempts, answer evidence, bookmarked terms and chosen takes |
 | Growth | Compare 7 or 28 days, inspect all history and act on one recommendation | Dated learning evidence. Summaries are derived from local history |
 | Settings | Adjust accessibility, review privacy, export a CSV or remove local data | Preferences. Exports are user-controlled separate files |
 
@@ -309,7 +342,7 @@ The [engineering guide](docs/MOBILE-DESIGN.md) compares alternatives and describ
 | Returning cold launch | p95 ≤3 s |
 | Local playback | p95 ≤500 ms. Aim for ≤200 ms on a prepared word |
 | Warm dashboard and range changes | p95 ≤500 ms, including 10,000 attempts and 100 saved takes |
-| Local dictionary search | p95 ≤150 ms |
+| Saved word search | p95 ≤150 ms |
 
 These are design budgets. [Release test Q26](docs/RELEASE-PLAN.md) defines the measurement protocol. File sizes of the design archives say nothing about the future app size.
 
@@ -341,9 +374,9 @@ These are design budgets. [Release test Q26](docs/RELEASE-PLAN.md) defines the m
 | Guided communication | Six stages, twelve lessons, independent replies and local resume | COM-01 | Q19 |
 | Tap-to-hear pronunciation | Bundled speech at normal or slower speed for teaching words, phrases and sentences | PRN-01 | Q20 |
 | Spoken grammar | Six stages, 36 spoken prompts, six checks and new situations | GRM-01 | Q21 |
-| Learning dictionary | Local lookup, pronunciation, bookmarks and review | DIC-01 | Q22 |
+| Lesson words | Local lookup, pronunciation, bookmarks and review | DIC-01 | Q22 |
 | Privacy and support | Bundled notices and controls, optional external policy link | POL-01 | Q23 |
-| Studio and Arena | Play included examples, practice and progress through seven levels | STU-01, ARE-01 | Q04–05 |
+| Studio and Arena | Play included examples, practice and progress through ten levels | STU-01, ARE-01 | Q04–05 |
 | World | Four listening regions, transcripts, keys and two reserved assessment forms | WRL-01–02 | Q06–07 |
 | Speak and Connect | Timed or untimed responses, authored alternatives and reflection | SPK-01, CON-01 | Q08–09 |
 | Record and compare | Optional private capture, retry, save and replay. Continue without capture if denied | AUD-01–02 | Q10–11, Q13 |

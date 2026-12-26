@@ -7,6 +7,7 @@ import '../data/store.dart';
 import '../shared/components.dart';
 import '../shared/art.dart';
 import 'content.dart';
+import 'study_art.dart';
 import 'lookup.dart';
 import 'playback.dart';
 import 'model_reply.dart';
@@ -28,7 +29,10 @@ List<WordEntry> nextWords(VocoStore store, List<WordEntry> entries) {
   final rated = <String>{};
   for (final event in store.history) {
     final id = event.item;
-    if (event.area != 'Dictionary' || id == null) continue;
+    if ((event.area != 'Dictionary' && event.area != 'Word review') ||
+        id == null) {
+      continue;
+    }
     final stamp =
         records[id] ??
         (last: event.date.microsecondsSinceEpoch, againDay: null);
@@ -127,7 +131,7 @@ class _WordReviewPageState extends State<WordReviewPage> with StudyClock {
     final rating = _rating;
     setState(() => _busy = true);
     final saved = await VocoStore.of(context).log(
-      'Dictionary',
+      'Word review',
       word.term,
       item: word.id,
       seconds: clock.elapsed.inSeconds,
@@ -156,6 +160,7 @@ class _WordReviewPageState extends State<WordReviewPage> with StudyClock {
       [
         if (!_revealed)
           Text(word.prompt, style: Theme.of(context).textTheme.titleLarge),
+        if (!_revealed && hasClip(word.prompt)) ListenButton(text: word.prompt),
         if (!_revealed)
           RecorderPanel(key: ValueKey(word.id), prompt: word.prompt),
         if (!_revealed)
@@ -221,7 +226,7 @@ class _WordReviewPageState extends State<WordReviewPage> with StudyClock {
           alignment: Alignment.centerLeft,
           child: Tag('${_index + 1} of ${_words.length}'),
         ),
-        if (!_revealed) const VocoArt(Art.cafe, height: 164),
+        if (!_revealed) const VocoArt(Art.cafe, height: 204),
         if (!_revealed)
           Note(
             Wrap(
@@ -285,6 +290,6 @@ class _WordReviewPageState extends State<WordReviewPage> with StudyClock {
         child: const Text('Done'),
       ),
     ],
-    intro: const [VocoArt(Art.trophy, height: 146)],
+    intro: const [StudyArt(StudyScene.completed, height: 144)],
   );
 }

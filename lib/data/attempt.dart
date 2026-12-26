@@ -43,7 +43,7 @@ class Attempt {
   bool get isTraining => !isCheck && area != 'Checkpoint';
 
   factory Attempt.fromRow(Map<String, Object?> row) => Attempt(
-    area: row['area'] as String,
+    area: row['area'] == 'Dictionary' ? 'Word review' : row['area'] as String,
     title: row['title'] as String,
     date: DateTime.fromMicrosecondsSinceEpoch(
       row['wall_micros'] as int,

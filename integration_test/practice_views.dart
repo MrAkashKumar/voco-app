@@ -91,6 +91,7 @@ Future<void> practiceViews(ViewAudit a) async {
     'World listening question',
     note: 'Simulated playback completion',
   );
+  await a.tap('Next question');
   await a.tap('Three today');
   await a.tap('Check both answers');
   expect(a.store.history.first.assisted, isTrue);

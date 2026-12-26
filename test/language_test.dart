@@ -1,3 +1,4 @@
+import 'package:voco/practice/practice.dart';
 import 'widget_store.dart';
 import 'package:voco/language/model_reply.dart';
 import 'package:material_ui/material_ui.dart';
@@ -96,43 +97,49 @@ void main() {
     },
   );
 
-  testWidgets(
-    'dictionary keeps a typed miss across resize and bookmarks locally',
-    (tester) async {
-      final store = widgetStore();
-      await tester.binding.setSurfaceSize(const Size(320, 640));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
-      await tester.pumpWidget(
-        StoreScope(
-          store: store,
-          child: MaterialApp(
-            builder: (context, child) => MediaQuery(
-              data: MediaQuery.of(
-                context,
-              ).copyWith(textScaler: TextScaler.linear(2)),
-              child: child!,
-            ),
-            home: const DictionaryPage(),
-          ),
-        ),
+  testWidgets('all speaking challenges can be completed without recording', (
+    tester,
+  ) async {
+    final store = widgetStore();
+    await _compact(tester, store, const CommunicationPage());
+    for (var i = 0; i < 12; i++) {
+      final next = find.text('Up next');
+      await _press(tester, next);
+      expect(
+        tester.widget<ModelReply>(find.byType(ModelReply)).sentence,
+        lessons[i].model,
       );
-      await tester.enterText(find.byType(TextField), 'confim');
-      await tester.pumpAndSettle();
-      expect(find.text('Did you mean…'), findsOneWidget);
-      await tester.binding.setSurfaceSize(const Size(760, 350));
-      await tester.pumpAndSettle();
-      expect(find.text('confim'), findsOneWidget);
-      final save = find.byTooltip('Save confirm');
-      await tester.ensureVisible(save);
-      await tester.pumpAndSettle();
-      await tester.tap(save);
-      await tester.pumpAndSettle();
-      expect(store.savedCount, 1);
-      expect(store.history, isEmpty);
-      expect(tester.takeException(), isNull);
-    },
-  );
-
+      await _press(tester, find.text('Try it aloud'));
+      await _press(tester, find.text('Check my reply'));
+      await _press(tester, find.text('Comfortable'));
+      expect(store.history.first.item, 'skill-$i');
+    }
+    expect(find.text('Up next'), findsNothing);
+    expect(skillProgress(store), '12 of 12 practiced');
+    await store.reset();
+    expect(skillProgress(store), contains('short challenges'));
+  });
+  testWidgets('speaking skills keep progress across rotation and retries', (
+    tester,
+  ) async {
+    final store = widgetStore();
+    await _compact(tester, store, const CommunicationPage());
+    expect(find.text('Dictionary'), findsNothing);
+    await _press(tester, find.text('Invite a reply'));
+    await _press(tester, find.text('Try it aloud'));
+    await tester.binding.setSurfaceSize(const Size(760, 350));
+    await tester.pumpAndSettle();
+    await _press(tester, find.text('Check my reply'));
+    await _press(tester, find.text('Try once more'));
+    expect(store.history, isEmpty);
+    await _press(tester, find.text('Check my reply'));
+    await _press(tester, find.text('Review later'));
+    expect(store.history.single.item, 'skill-0');
+    expect(store.history.single.rating, 'Again');
+    expect(find.text('1 of 12 practiced'), findsOneWidget);
+    expect(activityFor('skill-11'), isNotNull);
+    expect(activityFor('skill-12'), isNull);
+  });
   testWidgets(
     'grammar keeps a missed first answer and records a retry separately',
     (tester) async {
@@ -168,7 +175,7 @@ void main() {
   ) async {
     final store = widgetStore();
     await store.set('savedWords', '["confirm","by"]');
-    await _compact(tester, store, const DictionaryPage(saved: true));
+    await _compact(tester, store, const SavedWordsPage());
     await tester.enterText(find.byType(TextField), 'conf');
     await tester.pumpAndSettle();
     expect(find.text('confirm'), findsOneWidget);
@@ -212,17 +219,18 @@ void main() {
     tester,
   ) async {
     final store = widgetStore();
-    await _compact(tester, store, const DictionaryPage());
+    await store.set('savedWords', '["confirm"]');
+    await _compact(tester, store, const SavedWordsPage());
     await tester.enterText(find.byType(TextField), 'confirming');
     tester.view.viewInsets = const FakeViewPadding(bottom: 230);
     addTearDown(tester.view.resetViewInsets);
     await tester.pumpAndSettle();
-    expect(find.text('“confirming” is a form of “confirm”.'), findsOneWidget);
+    expect(find.text('confirm'), findsOneWidget);
     expect(tester.testTextInput.isVisible, isTrue);
     tester.view.resetViewInsets();
     await tester.pumpAndSettle();
     expect(find.text('confirming'), findsOneWidget);
-    await _press(tester, find.text('Open entry'));
+    await _press(tester, find.text('confirm'));
     expect(find.text(entryFor('confirm')!.meaning), findsOneWidget);
   });
 

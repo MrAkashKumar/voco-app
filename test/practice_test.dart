@@ -10,8 +10,9 @@ void main() {
     expect(topics, hasLength(7));
     expect(courseStages, hasLength(6));
     expect(lessons.map((l) => l.transfer).toSet(), hasLength(12));
-    expect(studio.map((d) => d.$2).toSet(), hasLength(12));
-    expect(arena.toSet(), hasLength(35));
+    expect(studio.map((d) => d.$2).toSet(), hasLength(30));
+    expect(arena.toSet(), hasLength(50));
+    expect(arena.length, arenaCues.length * 5);
     expect(arena.every((text) => text.contains(' / ')), isTrue);
     expect(speak.map((task) => task.$1).toSet(), hasLength(14));
     expect(connect.map((task) => task.$1).toSet(), hasLength(8));
@@ -65,7 +66,14 @@ void main() {
       await tester.binding.setSurfaceSize(const Size(740, 340));
       await tester.pumpAndSettle();
       expect(find.text('✓ Labels'), findsOneWidget);
+      await _tap(tester, 'Next question');
+      expect(find.text('Question 2 of 2'), findsOneWidget);
       await _tap(tester, 'Three today');
+      await _tap(tester, 'Previous question');
+      expect(find.text('✓ Labels'), findsOneWidget);
+      await _tap(tester, 'Next question');
+      expect(find.text('✓ Three today'), findsOneWidget);
+      expect(store.history, isEmpty);
       await _tap(tester, 'Check both answers');
       expect(store.history.single.item, 'world-0');
       expect(store.history.single.assisted, isTrue);
@@ -87,6 +95,7 @@ void main() {
     await tester.pumpWidget(app());
     await _tap(tester, 'Start workout');
     await _tap(tester, 'Boxes');
+    await _tap(tester, 'Next question');
     await _tap(tester, 'Tomorrow morning');
     await _tap(tester, 'Check both answers');
     expect(store.get('workoutStep'), '1');
