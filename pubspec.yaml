@@ -1,0 +1,39 @@
+name: voco
+description: Offline English conversation practice for Android phones and iPhones.
+publish_to: none
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.10.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.1.0
+  drift: ^2.32.0
+  file_picker: ^10.3.10
+  path_provider: ^2.1.5
+  record: ^6.2.0
+  just_audio: ^0.10.5
+  audio_session: ^0.2.2
+
+dev_dependencies:
+  integration_test:
+    sdk: flutter
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  default-flavor: store
+  uses-material-design: true
+  assets:
+    - assets/welcome.jpg
+    - assets/listener.png
+    - assets/scenes.png
+    - path: assets/voice/
+      flavors:
+        - store
+    - path: assets/preview/
+      flavors:
+        - preview
